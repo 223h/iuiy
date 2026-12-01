@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>油漆变干模拟器</title>
+    <style>
+        body { margin: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background-color: #f0f0f0; font-family: monospace; color: #333; user-select: none; }
+        #wall { width: 300px; height: 300px; background-color: #2e8b57; border: 8px solid #d3d3d3; transition: background-color 1s linear; }
+        #status { margin-top: 25px; font-size: 16px; }
+        #log { margin-top: 10px; font-size: 12px; color: #888; height: 20px; }
+    </style>
+</head>
+<body>
+    <div id="wall"></div>
+    <div id="status">干燥进度: 0.00%</div>
+    <div id="log">请保持绝对安静，耐心等待。</div>
+    <script>
+        let dryness = 0;
+        const wall = document.getElementById('wall');
+        const statusText = document.getElementById('status');
+        const logText = document.getElementById('log');
+        const timer = setInterval(() => {
+            if (dryness < 100) { dryness += 0.01; updateWall(); } 
+            else { clearInterval(timer); statusText.innerText = "干燥进度: 100.00% - 油漆完全干了。"; logText.innerText = "恭喜，你浪费了人生中宝贵的几分钟。"; }
+        }, 100);
+        document.addEventListener('mousemove', () => {
+            if (dryness > 0.05 && dryness < 100) { dryness -= 0.005; logText.innerText = "你动了一下，带起的微风让油漆潮湿了一点。"; updateWall(); }
+        });
+        function updateWall() {
+            statusText.innerText = `干燥进度: ${dryness.toFixed(2)}%`;
+            wall.style.backgroundColor = `rgb(${Math.floor(46 + (dryness / 100) * 100)}, ${Math.floor(139 + (dryness / 100) * 40)}, ${Math.floor(87 + (dryness / 100) * 60)})`;
+        }
+    </script>
+</body>
+</html>
