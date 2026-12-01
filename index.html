@@ -143,6 +143,18 @@ genDoc = function(){
   if((docs+1)%5===0){ mult=10; document.getElementById("stamp").innerText="彩蛋特级-十倍赏金"; document.getElementById("dept").innerText="发文单位：宇宙真理委员会（触发十倍彩蛋档案！）"; }
 };
 
+
+let sc=0, ws=0;
+document.getElementById("stamp").style.cursor="pointer";
+document.getElementById("stamp").onclick=()=>{
+  sc++; if(sc>=5){ sc=0; pay+=888; save(); document.body.style.background="#fff"; setTimeout(()=>document.body.style.background="#1e2022",150); logEl.style.color="#facc15"; logEl.innerText="【触发彩蛋：记忆消除闪光】你什么也没看见，获得封口费 +888 元！"; }
+};
+const _gen = genDoc;
+genDoc = function(){
+  _gen();
+  if((docs+1)%5===0){ mult=10; document.getElementById("stamp").innerText="彩蛋特级-十倍赏金"; document.getElementById("dept").innerText="发文单位：宇宙真理委员会（触发十倍彩蛋档案！）"; }
+};
+
 save(); genDoc();
 </script>
 </body>
