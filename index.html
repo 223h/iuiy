@@ -63,7 +63,7 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:c
 </div>
 <script>
 const target = 1000000000000000000n;
-let st = JSON.parse(localStorage.getItem("rice_rpg") || "null") || {total:"0",avail:"0",skLv:[1,1,1,1],helpers:[0,0,0,0]};
+let st = JSON.parse(localStorage.getItem("rice_rpg_v2") || "null") || {total:"0",avail:"0",skLv:[1,1,1,1],helpers:[0,0,0,0]};
 let total = BigInt(st.total), avail = BigInt(st.avail), skLv = st.skLv, helpers = st.helpers;
 let last = 0, timer = null, shadow = false, cds = [false,false,false,false];
 const hCfg = [
@@ -77,7 +77,7 @@ const ball = document.getElementById("ball"), panel = document.getElementById("p
 ball.onclick = () => { ball.style.display="none"; panel.style.display="flex"; };
 document.getElementById("min").onclick = () => { panel.style.display="none"; ball.style.display="flex"; };
 const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const save = () => localStorage.setItem("rice_rpg", JSON.stringify({total:total.toString(),avail:avail.toString(),skLv,helpers}));
+const save = () => localStorage.setItem("rice_rpg_v2", JSON.stringify({total:total.toString(),avail:avail.toString(),skLv,helpers}));
 const hCost = i => hCfg[i].cost * (13n ** BigInt(helpers[i])) / (10n ** BigInt(helpers[i]));
 const sCost = i => [100n,200n,300n,500n][i] * (2n ** BigInt(skLv[i]-1));
 const totCPS = () => hCfg.reduce((acc, h, i) => acc + BigInt(helpers[i])*h.cps, 0n);
