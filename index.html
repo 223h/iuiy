@@ -58,7 +58,7 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:c
   <button class="btn" id="b-auto">开启自动连点 (100粒/秒)</button>
   <button class="btn" id="b-spoon">拿大勺舀 (+1亿粒)</button>
   <button class="btn" id="b-quan">量子数米 (+100万亿粒)</button>
-  <button class="btn" id="b-win">一键直接通关</button>
+  <button class="btn" id="b-win">宇宙大爆炸 (+100亿亿粒)</button>
   <button class="btn" id="b-rst" style="color:#f55;border-color:#f55">删档清零重来</button>
 </div>
 <script>
@@ -98,7 +98,7 @@ function spawn(n=45) {
       } else {
         const g = shadow ? BigInt(skLv[0]*2) : 1n;
         add(g, shadow ? "无影手暴击！+"+g+" 粒！" : "一粒、两粒、三粒……");
-        r.remove(); if(!bowl.children.length && total < target) spawn(45);
+        r.remove(); if(!bowl.children.length ) spawn(45);
       }
       last = now; save(); update();
     };
@@ -107,14 +107,14 @@ function spawn(n=45) {
 }
 
 function add(amt, txt) {
-  if(total >= target) return;
-  total += amt; avail += amt; if(total > target) total = target;
+  
+  total += amt; avail += amt; 
   if(txt) { msg.style.color = "#2e8b57"; msg.innerText = txt; }
   save(); update();
 }
 
 bowl.onclick = () => {
-  if(avail > 0n && total < target) {
+  if(avail > 0n ) {
     avail = avail > 3n ? avail - 3n : 0n;
     msg.style.color = "#d9534f"; msg.innerText = "戳到碗底，可用大米掉了 3 粒。";
     save(); update();
@@ -122,7 +122,7 @@ bowl.onclick = () => {
 };
 
 function update() {
-  document.getElementById("tot-cnt").innerText = "累计进度: " + fmt(total) + " / " + fmt(target);
+  document.getElementById("tot-cnt").innerText = "累计进度: " + fmt(total) + " 粒 (无尽模式)";
   document.getElementById("avl-cnt").innerText = "可用大米: " + fmt(avail) + " 粒";
   document.getElementById("cps-cnt").innerText = "自动挂机产出: " + fmt(totCPS()) + " 粒/秒";
   const names = ["无影手", "整碗吸取", "放大洞察", "召唤母鸡"];
@@ -169,7 +169,7 @@ document.getElementById("sk4").onclick = () => {
   cd(3, 15);
 };
 
-setInterval(() => { const c = totCPS(); if(c > 0n && total < target) add(c, null); }, 1000);
+setInterval(() => { const c = totCPS(); if(c > 0n ) add(c, null); }, 1000);
 const bA = document.getElementById("b-auto");
 bA.onclick = () => {
   if(timer) { clearInterval(timer); timer = null; bA.classList.remove("active"); bA.innerText = "开启自动连点 (100粒/秒)"; }
@@ -177,9 +177,9 @@ bA.onclick = () => {
 };
 document.getElementById("b-spoon").onclick = () => { add(100000000n, "一勺舀走一亿粒！"); spawn(45); };
 document.getElementById("b-quan").onclick = () => { add(100000000000000n, "量子数米一百万亿粒！"); spawn(45); };
-document.getElementById("b-win").onclick = () => add(target, "上帝模式直接通关！");
+document.getElementById("b-win").onclick = () => add(1000000000000000000n, "宇宙大爆炸！瞬间增加一百亿亿粒！");
 document.getElementById("b-rst").onclick = () => { total=0n; avail=0n; skLv=[1,1,1,1]; helpers=[0,0,0,0]; save(); update(); spawn(45); };
-update(); if(total < target) spawn(45);
+update(); if(true) spawn(45);
 </script>
 </body>
 </html>
