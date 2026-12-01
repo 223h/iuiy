@@ -3,34 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>油漆变干模拟器</title>
+    <title>一百亿亿粒大米模拟器</title>
     <style>
-        body { margin: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background-color: #f0f0f0; font-family: monospace; color: #333; user-select: none; }
-        #wall { width: 300px; height: 300px; background-color: #2e8b57; border: 8px solid #d3d3d3; transition: background-color 1s linear; }
-        #status { margin-top: 25px; font-size: 16px; }
-        #log { margin-top: 10px; font-size: 12px; color: #888; height: 20px; }
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #f4f1ea;
+            font-family: "Courier New", Courier, monospace;
+            color: #333;
+            user-select: none;
+        }
+        #bowl {
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background-color: #fff;
+            border: 10px solid #d8d2c5;
+            box-shadow: inset 0 10px 25px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+        .rice {
+            position: absolute;
+            width: 10px;
+            height: 5px;
+            background-color: #fdfdfd;
+            border: 1px solid #dcdcdc;
+            border-radius: 50%;
+            box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        .rice:hover {
+            border-color: #555;
+        }
+        #counter {
+            margin-top: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.6;
+        }
+        #msg {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #777;
+            height: 20px;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
-    <div id="wall"></div>
-    <div id="status">干燥进度: 0.00%</div>
-    <div id="log">请保持绝对安静，耐心等待。</div>
+
+    <div id="bowl"></div>
+    <div id="counter">已数大米:<br>0 / 1,000,000,000,000,000,000 粒</div>
+    <div id="msg">请用鼠标精准点击每一粒米。进度会自动保存，方便子孙后代继承。</div>
+
     <script>
-        let dryness = 0;
-        const wall = document.getElementById('wall');
-        const statusText = document.getElementById('status');
-        const logText = document.getElementById('log');
-        const timer = setInterval(() => {
-            if (dryness < 100) { dryness += 0.01; updateWall(); } 
-            else { clearInterval(timer); statusText.innerText = "干燥进度: 100.00% - 油漆完全干了。"; logText.innerText = "恭喜，你浪费了人生中宝贵的几分钟。"; }
-        }, 100);
-        document.addEventListener('mousemove', () => {
-            if (dryness > 0.05 && dryness < 100) { dryness -= 0.005; logText.innerText = "你动了一下，带起的微风让油漆潮湿了一点。"; updateWall(); }
-        });
-        function updateWall() {
-            statusText.innerText = `干燥进度: ${dryness.toFixed(2)}%`;
-            wall.style.backgroundColor = `rgb(${Math.floor(46 + (dryness / 100) * 100)}, ${Math.floor(139 + (dryness / 100) * 40)}, ${Math.floor(87 + (dryness / 100) * 60)})`;
+        // 使用 BigInt 保证一百亿亿的绝对精度
+        let count = BigInt(localStorage.getItem('rice_count') || '0');
+        const target = 1000000000000000000n;
+        let lastClickTime = 0;
+        const bowl = document.getElementById('bowl');
+        const counterText = document.getElementById('counter');
+        const msgText = document.getElementById('msg');
+
+        function formatBigInt(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
         }
+
+        function spawnRiceBatch(amount = 60) {
+            bowl.innerHTML = '';
+            for (let i = 0; i < amount; i++) {
+                const rice = document.createElement('div');
+                rice.className = 'rice';
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.sqrt(Math.random()) * 130;
+                const x = 155 + radius * Math.cos(angle);
+                const y = 155 + radius * Math.sin(angle);
+                const rot = Math.random() * 360;
+                
+                rice.style.left = `${x}px`;
+                rice.style.top = `${y}px`;
+                rice.style.transform = `rotate(${rot}deg)`;
+
+                rice.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const now = Date.now();
+                    if (now - lastClickTime < 150) {
+                        const lost = BigInt(Math.floor(Math.random() * 15) + 5);
+                        count = count > lost ? count - lost : 0n;
+                        msgText.style.color = '#d9534f';
+                        msgText.innerText = `点太快眼花看串行了！倒扣 ${lost} 粒重数。`;
+                    } else {
+                        count += 1n;
+                        msgText.style.color = '#777';
+                        msgText.innerText = getBoringComment(count);
+                        rice.remove();
+                        if (bowl.children.length === 0 && count < target) {
+                            spawnRiceBatch(60);
+                        }
+                    }
+                    lastClickTime = now;
+                    localStorage.setItem('rice_count', count.toString());
+                    updateUI();
+                });
+
+                bowl.appendChild(rice);
+            }
+        }
+
+        bowl.addEventListener('click', () => {
+            if (count > 0n) {
+                count = count > 3n ? count - 3n : 0n;
+                localStorage.setItem('rice_count', count.toString());
+                msgText.style.color = '#d9534f';
+                msgText.innerText = "手滑戳到碗底，刚数的 3 粒混回去了。";
+                updateUI();
+            }
+        });
+
+        function updateUI() {
+            if (count >= target) {
+                bowl.innerHTML = '';
+                counterText.innerHTML = `已数大米:<br>${formatBigInt(target)} / ${formatBigInt(target)} 粒`;
+                msgText.style.color = '#2e8b57';
+                msgText.innerText = "宇宙热寂之前，你居然真的数完了。";
+            } else {
+                counterText.innerHTML = `已数大米:<br>${formatBigInt(count)} / ${formatBigInt(target)} 粒`;
+            }
+        }
+
+        function getBoringComment(c) {
+            if (c === 1n) return "千里之行，始于足下。还剩 999,999,999,999,999,999 粒。";
+            if (c % 100n === 0n) return `已经数了 ${c} 粒，按这个速度再过几百亿年就数完了。`;
+            if (c > 1000n) return "这粒米和前面一千粒一模一样。";
+            return "一粒、两粒、三粒……";
+        }
+
+        updateUI();
+        spawnRiceBatch(60);
     </script>
 </body>
 </html>
