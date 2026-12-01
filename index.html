@@ -18,7 +18,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 .fav-item{background:#1e293b;padding:10px;border-radius:6px;border-left:4px solid #facc15;font-size:13px;line-height:1.6}
 .eq-btn{background:#15803d;color:#fff;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:bold}
 .eq-btn:disabled{background:#475569;color:#94a3b8;cursor:not-allowed}
-.paper{background:#f7f3e8;width:100%;max-width:650px;min-height:290px;padding:30px;box-shadow:0 12px 35px rgba(0,0,0,.6);border-radius:4px;position:relative;box-sizing:border-box;line-height:2.1;font-size:16px;border-top:18px solid #991b1b}
+.paper{background:#f7f3e8;width:100%;max-width:650px;min-height:280px;padding:30px;box-shadow:0 12px 35px rgba(0,0,0,.6);border-radius:4px;position:relative;box-sizing:border-box;line-height:2.1;font-size:16px;border-top:18px solid #991b1b}
 .stamp{position:absolute;top:16px;right:24px;border:3px solid #991b1b;color:#991b1b;padding:2px 10px;font-weight:bold;font-size:13px;transform:rotate(6deg);cursor:pointer}
 .dept{font-size:12px;color:#64748b;font-weight:bold;margin-bottom:4px}
 .doc-title{font-size:19px;font-weight:bold;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:16px}
@@ -67,158 +67,88 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 <div id="ball">外挂</div>
 <div id="panel">
   <div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding-bottom:6px"><b style="color:#fff">情报局摸鱼辅助器</b><button id="min" style="background:none;border:1px solid #666;color:#ccc;cursor:pointer">收起</button></div>
-  <button class="cbtn" id="c-auto">开启自动黑水笔 (自动避开禁词)</button>
-  <button class="cbtn" id="c-all">一键安全全涂 (自动跳过禁词)</button>
+  <button class="cbtn" id="c-auto">开启自动黑水笔 (避开禁词)</button>
+  <button class="cbtn" id="c-all">一键安全全涂 (跳过禁词)</button>
   <button class="cbtn" id="c-money">虚报保密津贴 (+50000元)</button>
   <button class="cbtn" id="c-rst" style="color:#f55;border-color:#f55">清空所有记录重来</button>
 </div>
 <script>
-let st=JSON.parse(localStorage.getItem("red_v7")||"null")||{docs:0,pay:0,eq:new Array(4).fill(0),favs:[]};
+let st=JSON.parse(localStorage.getItem("red_v8")||"null")||{docs:0,pay:0,eq:new Array(4).fill(0),favs:[]};
 let docs=st.docs, pay=st.pay, eq=st.eq, favs=st.favs||[], at=null, mult=1, sc=0, combo=0, currRawText="", currTitle="", hackT=null;
-
 const docsEl=document.getElementById("docs"), payEl=document.getElementById("pay"), remEl=document.getElementById("rem"), cmbEl=document.getElementById("cmb");
 const bodyEl=document.getElementById("d-body"), titleEl=document.getElementById("d-title"), logEl=document.getElementById("log");
 const nextBtn=document.getElementById("next-btn"), favBtn=document.getElementById("fav-btn"), alertBar=document.getElementById("alert-bar");
-
-function toggleDrawer(id, tagId){ const w=document.getElementById(id); w.classList.toggle("open"); document.getElementById(tagId).innerText=w.classList.contains("open")?"[收起]":"[展开]"; }
-document.getElementById("ball").onclick=()=>{document.getElementById("ball").style.display="none";document.getElementById("panel").style.display="flex";};
-document.getElementById("min").onclick=()=>{document.getElementById("panel").style.display="none";document.getElementById("ball").style.display="flex";};
-document.getElementById("stamp").onclick=()=>{sc++;if(sc>=5){sc=0;pay+=888;save();document.body.style.background="#fff";setTimeout(()=>document.body.style.background="#1e2022",150);logEl.style.color="#facc15";logEl.innerText="【触发彩蛋：记忆消除闪光】获得封口费 +888 元！";}};
-
 const eqCfg=[{n:"加粗油漆刷",d:"每次点击额外安全溅射涂黑旁边敏感词",base:200,max:8},{n:"实习生文员",d:"每2秒自动安全涂黑一处敏感词",base:500,max:20},{n:"津贴提成卡",d:"所有涂黑与结案奖金永久翻倍",base:800,max:15},{n:"全自动激光归档仪",d:"涂黑完成后自动盖章进入下一份",base:3000,max:1}];
 const depts=["异常现象收容第七科","时间线悖论修正局","深海不可名状观测站","地外文明荒诞外交司","都市传说物理隔离部","高维空间泄漏应急组"];
 const levels=[{n:"机密-阿尔法级",m:1},{n:"绝密-欧米伽级",m:2},{n:"最高机密-深渊级",m:3},{n:"禁闭级-不可名状",m:5}];
-
-const adj1=["偷偷潜入的","正在开直播的","喝醉了二锅头的","刚从休眠舱爬出来的","身穿粉红围裙的","用算盘黑进五角大楼的","会说流利东北话的","刚拿到驾照的","欠了八百万巨款的","自称是玉皇大帝表弟的","靠光合作用存活的","正在写年终总结的","带着全套烧烤架的","拿着过期船票的","骑着共享单车的"];
-const noun1=["三体驻华间谍","深海克苏鲁信徒","退役奥特曼","橘猫物理学家","平行世界外卖员","时间管理局实习生","亚特兰蒂斯房产中介","赛博朋克修仙者","机械飞升老奶奶","薛定谔的宠物狗","银河系街道办主任","来自公元9999年的游客","伪装成饮水机的外星人","戴着假发的秦始皇","逃课的魔法学院新生"];
-const loc1=["马里亚纳海沟底部的","月球背面废弃的","南极冰盖下三千米的","百慕大三角中心的","地铁末班车第13节","国际空间站外侧的","秦始皇陵地宫里的","撒哈拉沙漠深处的","平行宇宙早高峰的","喜马拉雅山顶的","五角大楼地下负九层的","时间尽头十字路口的","木星大红斑里的","废弃核电站内部的","克苏鲁神殿隔壁的"];
-const loc2=["24小时便利店","自动麻将馆","公共卫生间","重庆老火锅店","通宵网吧包间","网红奶茶店","自助洗衣房","二手车交易市场","沙县小吃摊","流浪猫咖啡馆","露天烧烤摊","投币电话亭","收费站岗亭","早点煎饼摊","地下棋牌室"];
-const itemAdj=["会无限自我繁殖的","正在用摩斯电码唱歌的","重达五百吨却完全透明的","能预知明晚双色球号码的","把局部重力颠倒的","不断往外吐出金条的","长出八条触手的","散发着浓郁螺蛳粉味的","一打开就放广场舞神曲的","写满宇宙终极答案的","能把任何东西变成榴莲的","装满压缩黑洞的","会自动写周报的","连接着白垩纪公园的","散发着核辐射绿光的"];
-const itemNoun=["五毛钱辣条","二手人字拖","办公室饮水机","老式电风扇","智能马桶圈","破旧微波炉","下水道井盖","假人模特","煎饼果子","草稿纸","激光笔","自动贩卖机","怀表","潘多拉魔盒","共享单车"];
-const actions=["强行顺走了","偷偷投喂了","试图用502胶水修补","在暗网公开拍卖了","不小心一口吞下了","用微波炉高火加热了","向全宇宙广播了","试图用微信扫码买下","当成传家宝供奉了","用广场舞音响对着播放了","强行塞进了洗衣机","试图用透明胶带封印","拿去跟外星人换了十斤大米","在闲鱼挂出了九块九包邮","当成健身器材举了五十下"];
-const results=["导致方圆十公里内的重力暂时变成了负数。","结果整个街区的时钟全部开始倒着走。","目前该物体已被装进铅制保险箱沉入海沟。","目击者均被注入遗忘药水并赔偿了两斤鸡蛋。","上级已下令将相关海域在地图上彻底抹除。","现场残留的紫色粘液正在缓慢拼出求救信号。","随后一道绿光闪过，所有证物变成了一堆发芽土豆。","该事件已被伪装成普通煤气泄漏对外通报。","直接引发了隔壁平行宇宙长达三天的停电。","导致当地所有鸽子突然学会了量子力学。","结果方圆五里的WiFi信号全部变成了外星电台。","目前该区域已被伪装成正在施工的地铁站。","导致附近居民连续三天做一模一样的梦。","最终由保洁阿姨用拖把成功将其制服。","引发了时间管理局长达四十页的检讨报告。"];
+const adj1=["偷偷潜入的","正在开直播的","喝醉了二锅头的","刚从休眠舱爬出来的","身穿粉红围裙的","用算盘黑进五角大楼的","会说流利东北话的","刚拿到驾照的","欠了八百万巨款的","自称是玉皇大帝表弟的"];
+const noun1=["三体驻华间谍","深海克苏鲁信徒","退役奥特曼","橘猫物理学家","平行世界外卖员","时间管理局实习生","亚特兰蒂斯房产中介","赛博朋克修仙者","机械飞升老奶奶","薛定谔的宠物狗"];
+const loc1=["马里亚纳海沟底部的","月球背面废弃的","南极冰盖下三千米的","百慕大三角中心的","地铁末班车第13节","国际空间站外侧的","秦始皇陵地宫里的","撒哈拉沙漠深处的","平行宇宙早高峰的","喜马拉雅山顶的"];
+const loc2=["24小时便利店","自动麻将馆","公共卫生间","重庆老火锅店","通宵网吧包间","网红奶茶店","自助洗衣房","二手车交易市场","沙县小吃摊","流浪猫咖啡馆"];
+const itemAdj=["会无限自我繁殖的","正在用摩斯电码唱歌的","重达五百吨却完全透明的","能预知明晚双色球号码的","把局部重力颠倒的","不断往外吐出金条的","长出八条触手的","散发着浓郁螺蛳粉味的","一打开就放广场舞神曲的","写满宇宙终极答案的"];
+const itemNoun=["五毛钱辣条","二手人字拖","办公室饮水机","老式电风扇","智能马桶圈","破旧微波炉","下水道井盖","假人模特","煎饼果子","草稿纸"];
+const actions=["强行顺走了","偷偷投喂了","试图用502胶水修补","在暗网公开拍卖了","不小心一口吞下了","用微波炉高火加热了","向全宇宙广播了","试图用微信扫码买下","当成传家宝供奉了","用广场舞音响对着播放了"];
+const results=["导致方圆十公里内的重力暂时变成了负数。","结果整个街区的时钟全部开始倒着走。","目前该物体已被装进铅制保险箱沉入海沟。","目击者均被注入遗忘药水并赔偿了两斤鸡蛋。","上级已下令将相关海域在地图上彻底抹除。","现场残留的紫色粘液正在缓慢拼出求救信号。","随后一道绿光闪过，所有证物变成了一堆发芽土豆。","该事件已被伪装成普通煤气泄漏对外通报。","直接引发了隔壁平行宇宙长达三天的停电。","导致当地所有鸽子突然学会了量子力学。"];
 const bombs=["【核爆禁词：局长的真实发际线数据】","【核爆禁词：地球OL服务器停机密码】","【核爆禁词：食堂阿姨手抖训练手册】","【核爆禁词：外星人微信收款二维码】","【核爆禁词：宇宙重启自毁按钮坐标】"];
-
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const eqCost=i=>Math.floor(eqCfg[i].base*Math.pow(1.8,eq[i]));
 const payMult=()=>mult*(eq+1)*(1+Math.floor(combo/5));
 const genTime=()=>"公元"+(Math.floor(Math.random()*8000)+1000)+"年"+(Math.floor(Math.random()*12)+1)+"月"+(Math.floor(Math.random()*28)+1)+"日凌晨"+(Math.floor(Math.random()*5)+1)+"点"+(Math.floor(Math.random()*59)+1)+"分";
-
-function shakeScreen(){
-  const p=document.getElementById("paper"); p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake");
-}
-
+function toggleDrawer(id,tagId){const w=document.getElementById(id);w.classList.toggle("open");document.getElementById(tagId).innerText=w.classList.contains("open")?"[收起]":"[展开]";}
+document.getElementById("ball").onclick=()=>{document.getElementById("ball").style.display="none";document.getElementById("panel").style.display="flex";};
+document.getElementById("min").onclick=()=>{document.getElementById("panel").style.display="none";document.getElementById("ball").style.display="flex";};
+document.getElementById("stamp").onclick=()=>{sc++;if(sc>=5){sc=0;pay+=888;save();document.body.style.background="#fff";setTimeout(()=>document.body.style.background="#1e2022",150);logEl.style.color="#facc15";logEl.innerText="【彩蛋：记忆消除闪光】获得封口费 +888 元！";}};
+function shakeScreen(){const p=document.getElementById("paper");p.classList.remove("shake");void p.offsetWidth;p.classList.add("shake");}
 function triggerHack(){
-  if(hackT) return;
-  let sec=6; alertBar.style.display="flex";
-  document.getElementById("alert-txt").innerText="警告：境外黑客正在入侵还原文件！剩余 "+sec+" 秒！";
-  hackT=setInterval(()=>{
-    sec--;
-    if(sec<=0){
-      clearInterval(hackT); hackT=null; alertBar.style.display="none";
-      document.querySelectorAll(".redacted").forEach(el=>el.classList.remove("redacted"));
-      remEl.innerText=document.querySelectorAll(".target").length;
-      nextBtn.style.display="none"; combo=0; cmbEl.innerText=0; shakeScreen();
-      logEl.style.color="#f87171"; logEl.innerText="防御失败！黑客还原了整页已涂黑的机密，连击清零！";
-    } else { document.getElementById("alert-txt").innerText="警告：境外黑客正在入侵还原文件！剩余 "+sec+" 秒！"; }
-  },1000);
+  if(hackT)return; let sec=6; alertBar.style.display="flex"; document.getElementById("alert-txt").innerText="警告：黑客正在入侵还原文件！剩余 "+sec+" 秒！";
+  hackT=setInterval(()=>{ sec--; if(sec<=0){clearInterval(hackT);hackT=null;alertBar.style.display="none";document.querySelectorAll(".redacted").forEach(el=>el.classList.remove("redacted"));remEl.innerText=document.querySelectorAll(".target").length;nextBtn.style.display="none";combo=0;cmbEl.innerText=0;shakeScreen();logEl.style.color="#f87171";logEl.innerText="防御失败！黑客还原了整页机密，连击清零！";}else document.getElementById("alert-txt").innerText="警告：黑客正在入侵还原文件！剩余 "+sec+" 秒！"; },1000);
 }
-
-document.getElementById("def-btn").onclick=()=>{
-  if(hackT){ clearInterval(hackT); hackT=null; alertBar.style.display="none"; pay+=300*mult; save(); logEl.style.color="#4ade80"; logEl.innerText="成功切断网线击退黑客！获得反黑客奖金 +"+(300*mult)+" 元！"; }
-};
-
-function renderFavs(){
-  document.getElementById("fav-cnt").innerText=favs.length;
-  const fl=document.getElementById("fav-list"); fl.innerHTML="";
-  if(!favs.length){ fl.innerHTML="<div style='color:#94a3b8;font-size:12px'>暂无收藏，看到离谱情报点下方黄色按钮即可收录！</div>"; return; }
-  favs.slice().reverse().forEach((f, idx)=>{
-    const realIdx=favs.length-1-idx;
-    const div=document.createElement("div"); div.className="fav-item";
-    div.innerHTML="<div style='display:flex;justify-content:space-between;margin-bottom:4px'><b style='color:#facc15'>"+f.title+"</b><button style='background:#dc2626;color:#fff;border:none;border-radius:4px;padding:2px 6px;cursor:pointer;font-size:11px' onclick='delFav("+realIdx+")'>删除</button></div><div style='color:#e2e8f0'>"+f.text+"</div>";
-    fl.appendChild(div);
-  });
-}
-window.delFav=i=>{ favs.splice(i,1); save(); };
-favBtn.onclick=()=>{ favs.push({title:currTitle, text:currRawText}); favBtn.disabled=true; favBtn.innerText="已收录进个人收藏夹"; logEl.style.color="#facc15"; logEl.innerText="已永久保存至顶部收藏夹！"; save(); };
-
+document.getElementById("def-btn").onclick=()=>{if(hackT){clearInterval(hackT);hackT=null;alertBar.style.display="none";pay+=300*mult;save();logEl.style.color="#4ade80";logEl.innerText="成功切断网线击退黑客！奖金 +"+(300*mult)+" 元！";}};
+window.delFav=i=>{favs.splice(i,1);save();};
+favBtn.onclick=()=>{favs.push({title:currTitle,text:currRawText});favBtn.disabled=true;favBtn.innerText="已收录进个人收藏夹";logEl.style.color="#facc15";logEl.innerText="已永久保存至顶部收藏夹！";save();};
 function save(){
-  localStorage.setItem("red_v7",JSON.stringify({docs,pay,eq,favs}));
-  docsEl.innerText=docs; payEl.innerText=pay; cmbEl.innerText=combo;
+  localStorage.setItem("red_v8",JSON.stringify({docs,pay,eq,favs})); docsEl.innerText=docs; payEl.innerText=pay; cmbEl.innerText=combo;
   const list=document.getElementById("shop-list");
-  if(!list.children.length){
-    eqCfg.forEach((e,i)=>{
-      const row=document.createElement("div"); row.className="eq-row";
-      row.innerHTML="<div><b id='eqn-"+i+"'></b><div style='color:#94a3b8;font-size:11px'>"+e.d+"</div></div><button class='eq-btn' id='eqb-"+i+"'></button>";
-      list.appendChild(row);
-      document.getElementById("eqb-"+i).onclick=()=>{const c=eqCost(i);if(pay>=c&&eq[i]<e.max){pay-=c;eq[i]++;logEl.style.color="#4ade80";logEl.innerText="已装备【"+e.n+"】！";save();}};
-    });
-  }
-  eqCfg.forEach((e,i)=>{
-    const btn=document.getElementById("eqb-"+i);
-    document.getElementById("eqn-"+i).innerText=e.n+" (Lv."+eq[i]+"/"+e.max+")";
-    if(eq[i]>=e.max){btn.innerText="已满级";btn.disabled=true;}else{const c=eqCost(i);btn.innerText="购买 "+c+"元";btn.disabled=pay<c;}
-  });
-  renderFavs();
+  if(!list.children.length){ eqCfg.forEach((e,i)=>{ const r=document.createElement("div");r.className="eq-row";r.innerHTML="<div><b id='eqn-"+i+"'></b><div style='color:#94a3b8;font-size:11px'>"+e.d+"</div></div><button class='eq-btn' id='eqb-"+i+"'></button>";list.appendChild(r);document.getElementById("eqb-"+i).onclick=()=>{const c=eqCost(i);if(pay>=c&&eq[i]<e.max){pay-=c;eq[i]++;logEl.style.color="#4ade80";logEl.innerText="已装备【"+e.n+"】！";save();}}; }); }
+  eqCfg.forEach((e,i)=>{ const b=document.getElementById("eqb-"+i);document.getElementById("eqn-"+i).innerText=e.n+" (Lv."+eq[i]+"/"+e.max+")";if(eq[i]>=e.max){b.innerText="已满级";b.disabled=true;}else{const c=eqCost(i);b.innerText="购买 "+c+"元";b.disabled=pay<c;} });
+  document.getElementById("fav-cnt").innerText=favs.length; const fl=document.getElementById("fav-list"); fl.innerHTML="";
+  if(!favs.length) fl.innerHTML="<div style='color:#94a3b8;font-size:12px'>暂无收藏，看到离谱情报点下方黄色按钮即可收录！</div>";
+  else favs.slice().reverse().forEach((f,idx)=>{ const ri=favs.length-1-idx,d=document.createElement("div");d.className="fav-item";d.innerHTML="<div style='display:flex;justify-content:space-between;margin-bottom:4px'><b style='color:#facc15'>"+f.title+"</b><button style='background:#dc2626;color:#fff;border:none;border-radius:4px;padding:2px 6px;cursor:pointer;font-size:11px' onclick='delFav("+ri+")'>删除</button></div><div style='color:#e2e8f0'>"+f.text+"</div>";fl.appendChild(d); });
 }
-
 function redactOne(sp,splash){
   if(sp.classList.contains("redacted"))return;
-  sp.classList.add("redacted"); combo++;
-  const gain=15*payMult(); pay+=gain;
-  if(splash>0){
-    const others=Array.from(document.querySelectorAll(".target:not(.redacted)"));
-    for(let k=0;k<Math.min(splash,others.length);k++){others[k].classList.add("redacted");combo++;pay+=15*payMult();}
-  }
+  sp.classList.add("redacted"); combo++; const gain=15*payMult(); pay+=gain;
+  if(splash>0){ const o=Array.from(document.querySelectorAll(".target:not(.redacted)")); for(let k=0;k<Math.min(splash,o.length);k++){o[k].classList.add("redacted");combo++;pay+=15*payMult();} }
   logEl.style.color="#4ade80"; logEl.innerText="涂黑成功（"+combo+"连击），津贴 +"+gain+" 元！";
   if(Math.random()<0.06) triggerHack();
   const left=document.querySelectorAll(".target:not(.redacted)").length; remEl.innerText=left;
-  if(left===0){
-    if(eq>0) setTimeout(()=>archiveDoc(),450);
-    else{logEl.style.color="#facc15";logEl.innerText="脱敏完成！可以盖章销毁了。";nextBtn.style.display="inline-block";}
-  }
+  if(left===0){ if(eq>0)setTimeout(()=>archiveDoc(),450); else{logEl.style.color="#facc15";logEl.innerText="脱敏完成！可以盖章销毁了。";nextBtn.style.display="inline-block";} }
   save();
 }
-
 function genDoc(){
   nextBtn.style.display="none"; favBtn.disabled=false; favBtn.innerText="收藏本份离谱情报";
-  const isEgg=(docs+1)%5===0;
-  const lv=isEgg?{n:"彩蛋特级-十倍赏金",m:10}:pick(levels); mult=lv.m;
-  document.getElementById("stamp").innerText=lv.n;
-  document.getElementById("dept").innerText=isEgg?"发文单位：宇宙真理委员会（十倍彩蛋档案！）":"发文单位："+pick(depts)+"（倍率 "+payMult()+"x）";
-  currTitle="绝密猎奇情报 #"+String(docs+1).padStart(4,"0");
-  titleEl.innerText=currTitle; bodyEl.innerHTML=""; currRawText=""; let count=0;
-
+  const isEgg=(docs+1)%5===0, lv=isEgg?{n:"彩蛋特级-十倍赏金",m:10}:pick(levels); mult=lv.m;
+  document.getElementById("stamp").innerText=lv.n; document.getElementById("dept").innerText=isEgg?"发文单位：宇宙真理委员会（十倍彩蛋档案！）":"发文单位："+pick(depts)+"（倍率 "+payMult()+"x）";
+  currTitle="绝密猎奇情报 #"+String(docs+1).padStart(4,"0"); titleEl.innerText=currTitle; bodyEl.innerHTML=""; currRawText=""; let count=0;
   for(let p=0;p<3;p++){
     const tStr=genTime(), pStr=pick(loc1)+pick(loc2), wStr=pick(adj1)+pick(noun1), aStr=pick(itemAdj)+pick(itemNoun), actStr=pick(actions), rStr=pick(results);
     const parts=[{t:"【现场笔录】于",s:0},{t:tStr,s:1},{t:"，在",s:0},{t:pStr,s:1},{t:"，监控拍到",s:0},{t:wStr,s:1},{t:"竟然",s:0},{t:actStr,s:1},{t:"一个",s:0},{t:aStr,s:1},{t:"，",s:0},{t:rStr,s:1}];
-    if(p===1) parts.push({t:" 附注：",s:0},{t:pick(bombs),s:2},{t:"。",s:0});
-    else parts.push({t:" ",s:0});
-
+    if(p===1) parts.push({t:" 附注：",s:0},{t:pick(bombs),s:2},{t:"。",s:0}); else parts.push({t:" ",s:0});
     parts.forEach(pt=>{
-      currRawText+=pt.t;
-      const sp=document.createElement("span"); sp.innerText=pt.t;
-      if(pt.s===1){ sp.className="target";count++;sp.onclick=e=>{e.stopPropagation();redactOne(sp,eq);}; }
-      else if(pt.s===2){
-        sp.className="bomb";
-        sp.onclick=e=>{ e.stopPropagation(); pay=Math.max(0,pay-500); combo=0; shakeScreen(); save(); logEl.style.color="#e879f9"; logEl.innerText="触发【核爆禁词】！文件当场自毁，重罚 500 元且连击清零！"; genDoc(); };
-      } else {
-        sp.className="normal";
-        sp.onclick=()=>{ pay=Math.max(0,pay-30); combo=0; shakeScreen(); save(); logEl.style.color="#f87171"; logEl.innerText="涂错了普通正文！扣罚 30 元且连击中断！"; };
-      }
+      currRawText+=pt.t; const sp=document.createElement("span"); sp.innerText=pt.t;
+      if(pt.s===1){sp.className="target";count++;sp.onclick=e=>{e.stopPropagation();redactOne(sp,eq);};}
+      else if(pt.s===2){sp.className="bomb";sp.onclick=e=>{e.stopPropagation();pay=Math.max(0,pay-500);combo=0;shakeScreen();save();logEl.style.color="#e879f9";logEl.innerText="触发【核爆禁词】！文件自毁，重罚 500 元且连击清零！";genDoc();};}
+      else{sp.className="normal";sp.onclick=()=>{pay=Math.max(0,pay-30);combo=0;shakeScreen();save();logEl.style.color="#f87171";logEl.innerText="涂错了普通正文！扣罚 30 元且连击中断！";};}
       bodyEl.appendChild(sp);
     });
   }
   remEl.innerText=count;
 }
-
 function archiveDoc(){docs++;const b=100*payMult();pay+=b;save();logEl.style.color="#94a3b8";logEl.innerText="情报已归档，结案奖金 +"+b+" 元。";genDoc();}
 nextBtn.onclick=archiveDoc;
 setInterval(()=>{if(eq>0){const o=Array.from(document.querySelectorAll(".target:not(.redacted)"));for(let i=0;i<Math.min(eq,o.length);i++)redactOne(o[i],0);}},2000);
-
-cat << 'EOF' >> index.html
 const cA=document.getElementById("c-auto");
-cA.onclick=()=>{if(at){clearInterval(at);at=null;cA.classList.remove("active");cA.innerText="开启自动黑水笔 (自动避开禁词)";}else{cA.classList.add("active");cA.innerText="自动黑水笔工作中...";at=setInterval(()=>{const t=document.querySelector(".target:not(.redacted)");if(t)redactOne(t,0);else if(nextBtn.style.display==="inline-block")archiveDoc();},250);}};
+cA.onclick=()=>{if(at){clearInterval(at);at=null;cA.classList.remove("active");cA.innerText="开启自动黑水笔 (避开禁词)";}else{cA.classList.add("active");cA.innerText="自动黑水笔工作中...";at=setInterval(()=>{const t=document.querySelector(".target:not(.redacted)");if(t)redactOne(t,0);else if(nextBtn.style.display==="inline-block")archiveDoc();},250);}};
 document.getElementById("c-all").onclick=()=>document.querySelectorAll(".target:not(.redacted)").forEach(t=>redactOne(t,0));
 document.getElementById("c-money").onclick=()=>{pay+=50000;logEl.style.color="#4ade80";logEl.innerText="保密津贴 +50000 元！";save();};
 document.getElementById("c-rst").onclick=()=>{docs=0;pay=0;combo=0;eq=new Array(4).fill(0);favs=[];save();genDoc();};
