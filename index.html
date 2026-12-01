@@ -74,34 +74,40 @@ const eqCfg=[
 const depts=["异常现象收容第七科","时间线悖论修正局","深海不可名状观测站","地外文明荒诞外交司","都市传说物理隔离部"];
 const levels=[{n:"机密-阿尔法级",m:1},{n:"绝密-欧米伽级",m:2},{n:"最高机密-深渊级",m:3},{n:"禁闭级-不可名状",m:5}];
 
-const times=["凌晨3点14分","上个星期八的午夜","太阳西升东落的那天","不存在的2月30日","倒流的时间缝隙中","全城停电的暴雨夜","农历闰十三月初一","午夜十二点零一秒","双星连珠的黄昏","时间管理局停机维护期间","人类集体打喷嚏的瞬间","公元前2077年的清晨"];
-const places=["马里亚纳海沟底部的24小时便利店","南极冰盖下三千米的自动麻将馆","月球背面的废弃公共厕所","地铁末班车的第13节幽灵车厢","百慕大三角中心的重庆火锅店","撒哈拉沙漠深处的无人灯塔","某写字楼不存在的负十八层","平行宇宙的早高峰菜市场","秦始皇陵地宫的奶茶店","国际空间站外侧的晾衣绳","喜马拉雅山顶的网吧包间","太平洋底的废弃电话亭"];
-const witnesses=["一名声称自己是秦始皇的夜班保安","一只会背诵圆周率后一万位的橘猫","刚从冬眠舱醒来的三体驻华间谍","三位正在斗地主的克苏鲁信徒","拿着过期船票的时空偷渡客","负责给外星人送麻辣烫的外卖骑手","躲在薛定谔箱子里的物理学家","自称来自公元3099年的大四实习生","一位靠光合作用存活的退休大爷","正在用算盘破解五角大楼密码的老奶奶","伪装成饮水机的硅基生命体","会说东北话的深海人鱼"];
-const anomalies=["会无限自我繁殖的五毛钱辣条","正在用摩斯电码唱情歌的微波炉","通往白垩纪侏罗纪的下水道井盖","重达五百吨的完全透明空气墙","能精准预知明晚双色球号码的煎饼果子","把局部重力方向颠倒的古老怀表","不断往外吐金条的坏掉自动贩卖机","印有高等外星文明法典的二手人字拖","长出八条触手的办公室饮水机","在空中倒立旋转的迷你金字塔","装满压缩黑洞的玻璃罐头","一打开就会播放广场舞神曲的潘多拉魔盒"];
-const actions=["强行顺走了","偷偷投喂了","试图用502胶水修补","在暗网直播拍卖了","不小心一口吞下了","用微波炉高火加热了三分钟","向全宇宙广播了","试图用微信扫码买下","当成传家宝供奉了","用广场舞音响对着播放了"];
-const results=["导致方圆十公里内的重力暂时变成了负数。","结果整个街区的时钟全部开始倒着走。","目前该物体已被装进铅制保险箱沉入海沟。","目击者均被注入遗忘药水并赔偿了两斤鸡蛋。","上级已下令将相关海域在地图上彻底抹除。","现场残留的紫色粘液正在缓慢拼出求救信号。","随后一道绿光闪过，所有证物变成了一堆发芽土豆。","该事件已被伪装成普通煤气泄漏对外通报。","直接引发了隔壁平行宇宙长达三天的停电。","导致当地所有鸽子突然学会了量子力学。"];
 
-function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+const adj1=["偷偷潜入的","正在开直播的","喝醉了二锅头的","刚从休眠舱爬出来的","身穿粉红围裙的","用算盘黑进五角大楼的","会说流利东北话的","刚拿到驾照的","欠了八百万巨款的","自称是玉皇大帝表弟的","靠光合作用存活的","正在写年终总结的","带着全套烧烤架的","拿着过期船票的","骑着共享单车的"];
+const noun1=["三体驻华间谍","深海克苏鲁信徒","退役奥特曼","橘猫物理学家","平行世界外卖员","时间管理局实习生","亚特兰蒂斯房产中介","赛博朋克修仙者","机械飞升老奶奶","薛定谔的宠物狗","银河系街道办主任","来自公元9999年的游客","伪装成饮水机的外星人","戴着假发的秦始皇","逃课的魔法学院新生"];
+const loc1=["马里亚纳海沟底部的","月球背面废弃的","南极冰盖下三千米的","百慕大三角中心的","地铁末班车第13节","国际空间站外侧的","秦始皇陵地宫里的","撒哈拉沙漠深处的","平行宇宙早高峰的","喜马拉雅山顶的","五角大楼地下负九层的","时间尽头十字路口的","木星大红斑里的","废弃核电站内部的","克苏鲁神殿隔壁的"];
+const loc2=["24小时便利店","自动麻将馆","公共卫生间","重庆老火锅店","通宵网吧包间","网红奶茶店","自助洗衣房","二手车交易市场","沙县小吃摊","流浪猫咖啡馆","露天烧烤摊","投币电话亭","收费站岗亭","早点煎饼摊","地下棋牌室"];
+const itemAdj=["会无限自我繁殖的","正在用摩斯电码唱歌的","重达五百吨却完全透明的","能预知明晚双色球号码的","把局部重力颠倒的","不断往外吐出金条的","长出八条触手的","散发着浓郁螺蛳粉味的","一打开就放广场舞神曲的","写满宇宙终极答案的","能把任何东西变成榴莲的","装满压缩黑洞的","会自动写周报的","连接着白垩纪公园的","散发着核辐射绿光的"];
+const itemNoun=["五毛钱辣条","二手人字拖","办公室饮水机","老式电风扇","智能马桶圈","破旧微波炉","下水道井盖","假人模特","煎饼果子","草稿纸","激光笔","自动贩卖机","怀表","潘多拉魔盒","共享单车"];
+const actions=["强行顺走了","偷偷投喂了","试图用502胶水修补","在暗网公开拍卖了","不小心一口吞下了","用微波炉高火加热了","向全宇宙广播了","试图用微信扫码买下","当成传家宝供奉了","用广场舞音响对着播放了","强行塞进了洗衣机","试图用透明胶带封印","拿去跟外星人换了十斤大米","在闲鱼挂出了九块九包邮","当成健身器材举了五十下"];
+const results=["导致方圆十公里内的重力暂时变成了负数。","结果整个街区的时钟全部开始倒着走。","目前该物体已被装进铅制保险箱沉入海沟。","目击者均被注入遗忘药水并赔偿了两斤鸡蛋。","上级已下令将相关海域在地图上彻底抹除。","现场残留的紫色粘液正在缓慢拼出求救信号。","随后一道绿光闪过，所有证物变成了一堆发芽土豆。","该事件已被伪装成普通煤气泄漏对外通报。","直接引发了隔壁平行宇宙长达三天的停电。","导致当地所有鸽子突然学会了量子力学。","结果方圆五里的WiFi信号全部变成了外星电台。","目前该区域已被伪装成正在施工的地铁站。","导致附近居民连续三天做一模一样的梦。","最终由保洁阿姨用拖把成功将其制服。","引发了时间管理局长达四十页的检讨报告。"];
+
+const genTime=()=>"公元"+(Math.floor(Math.random()*8000)+1000)+"年"+(Math.floor(Math.random()*12)+1)+"月"+(Math.floor(Math.random()*28)+1)+"日凌晨"+(Math.floor(Math.random()*5)+1)+"点"+(Math.floor(Math.random()*59)+1)+"分";
+const genWitness=()=>pick(adj1)+pick(noun1);
+const genPlace=()=>pick(loc1)+pick(loc2);
+const genAnomaly=()=>pick(itemAdj)+pick(itemNoun);
 
 function genDoc(){
   nextBtn.style.display="none";
   const isEgg=(docs+1)%5===0;
-  const lv=isEgg?{n:"彩蛋特级-十倍赏金",m:10}:levels[Math.floor(Math.random()*levels.length)]; mult=lv.m;
+  const lv=isEgg?{n:"彩蛋特级-十倍赏金",m:10}:pick(levels); mult=lv.m;
   document.getElementById("stamp").innerText=lv.n;
-  document.getElementById("dept").innerText=isEgg?"发文单位：宇宙真理委员会（十倍彩蛋档案！）":"发文单位："+depts[Math.floor(Math.random()*depts.length)]+"（总倍率 "+payMult()+"x）";
+  document.getElementById("dept").innerText=isEgg?"发文单位：宇宙真理委员会（十倍彩蛋档案！）":"发文单位："+pick(depts)+"（组合库容：100,000+ 条 | 倍率 "+payMult()+"x）";
   titleEl.innerText="绝密猎奇情报 #"+String(docs+1).padStart(4,"0");
   bodyEl.innerHTML=""; let count=0;
 
-  const tPool=shuffle(times), pPool=shuffle(places), wPool=shuffle(witnesses), aPool=shuffle(anomalies), actPool=shuffle(actions), rPool=shuffle(results);
-
   for(let p=0;p<3;p++){
-    const templates=[
-      [{t:"【现场笔录】于",s:false},{t:tPool[p],s:true},{t:"，在",s:false},{t:pPool[p],s:true},{t:"，监控拍到",s:false},{t:wPool[p],s:true},{t:"竟然",s:false},{t:actPool[p],s:true},{t:"一个",s:false},{t:aPool[p],s:true},{t:"，",s:false},{t:rPool[p],s:true},{t:" ",s:false}],
-      [{t:"【物证报告】在",s:false},{t:pPool[p],s:true},{t:"发现的",s:false},{t:aPool[p],s:true},{t:"，已于",s:false},{t:tPool[p],s:true},{t:"被",s:false},{t:wPool[p],s:true},{t:actPool[p],s:true},{t:"，最终",s:false},{t:rPool[p],s:true},{t:" ",s:false}],
-      [{t:"【紧急通报】据",s:false},{t:wPool[p],s:true},{t:"交代，其在",s:false},{t:tPool[p],s:true},{t:"曾前往",s:false},{t:pPool[p],s:true},{t:"，并私自",s:false},{t:actPool[p],s:true},{t:aPool[p],s:true},{t:"，结果",s:false},{t:rPool[p],s:true},{t:" ",s:false}]
+    const tStr=genTime(), pStr=genPlace(), wStr=genWitness(), aStr=genAnomaly(), actStr=pick(actions), rStr=pick(results);
+    const allTpl=[
+      [{t:"【现场笔录】于",s:false},{t:tStr,s:true},{t:"，在",s:false},{t:pStr,s:true},{t:"，监控拍到",s:false},{t:wStr,s:true},{t:"竟然",s:false},{t:actStr,s:true},{t:"一个",s:false},{t:aStr,s:true},{t:"，",s:false},{t:rStr,s:true},{t:" ",s:false}],
+      [{t:"【物证报告】在",s:false},{t:pStr,s:true},{t:"发现的",s:false},{t:aStr,s:true},{t:"，已于",s:false},{t:tStr,s:true},{t:"被",s:false},{t:wStr,s:true},{t:actStr,s:true},{t:"，最终",s:false},{t:rStr,s:true},{t:" ",s:false}],
+      [{t:"【紧急通报】据",s:false},{t:wStr,s:true},{t:"交代，其在",s:false},{t:tStr,s:true},{t:"曾前往",s:false},{t:pStr,s:true},{t:"，并私自",s:false},{t:actStr,s:true},{t:aStr,s:true},{t:"，结果",s:false},{t:rStr,s:true},{t:" ",s:false}],
+      [{t:"【声呐日志】特勤组在",s:false},{t:pStr,s:true},{t:"巡逻时，恰逢",s:false},{t:tStr,s:true},{t:"，亲眼目睹",s:false},{t:wStr,s:true},{t:"当场",s:false},{t:actStr,s:true},{t:aStr,s:true},{t:"，随后",s:false},{t:rStr,s:true},{t:" ",s:false}],
+      [{t:"【异常警告】关于",s:false},{t:aStr,s:true},{t:"的收容失效事故发生于",s:false},{t:tStr,s:true},{t:"，涉事人员",s:false},{t:wStr,s:true},{t:"在",s:false},{t:pStr,s:true},{t:"将其",s:false},{t:actStr,s:true},{t:"，",s:false},{t:rStr,s:true},{t:" ",s:false}]
     ];
-    const parts=templates[p%templates.length];
-    parts.forEach(pt=>{
+    pick(allTpl).forEach(pt=>{
       const sp=document.createElement("span"); sp.innerText=pt.t;
       if(pt.s){sp.className="target";count++;sp.onclick=e=>{e.stopPropagation();redactOne(sp,eq);};}
       else{sp.className="normal";sp.onclick=()=>{pay=Math.max(0,pay-30);logEl.style.color="#f87171";logEl.innerText="涂错了非机密文本！扣罚 30 元！";save();};}
