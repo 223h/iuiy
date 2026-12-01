@@ -106,13 +106,13 @@ function drawBox(cost) {
   const r = Math.random();
   if(r < 0.25) {
     mult += 1n;
-    msg.style.color="#d97706"; msg.innerText="盲盒大吉！永久全局产米倍率 +1（当前 "+mult+" 倍）！";
+    setMsg("盲盒大吉！永久全局产米倍率 +1（当前 "+mult+" 倍）！","#d97706",3000);
   } else if(r < 0.65) {
     const win = cost * 3n;
-    add(win, "盲盒开出三倍返利！获得 "+fmt(win)+" 粒大米！");
+    add(win, "盲盒开出三倍返利！获得 "+fmt(win)+" 粒大米！", 3000);
   } else {
     const win = cost / 2n;
-    add(win, "盲盒开出安慰奖，返还 "+fmt(win)+" 粒大米。");
+    add(win, "盲盒开出安慰奖，返还 "+fmt(win)+" 粒大米。", 3000);
   }
   save(); update();
 }
@@ -162,7 +162,7 @@ function spawn(n=40) {
   }
 }
 
-function add(amt, txt) { total+=amt; avail+=amt; if(txt){msg.style.color="#2e8b57";msg.innerText=txt;} save(); update(); }
+let msgLock=0; function setMsg(t,c="#2e8b57",lock=0){if(Date.now()<msgLock&&!lock)return;msg.style.color=c;msg.innerText=t;if(lock)msgLock=Date.now()+lock;} function add(amt, txt, lock=0) { total+=amt; avail+=amt; if(txt)setMsg(txt,"#2e8b57",lock); save(); update(); }
 bowl.onclick=()=>{ if(avail>0n){ avail=avail>3n?avail-3n:0n; msg.style.color="#d9534f"; msg.innerText="戳到碗底掉3粒。"; save(); update(); } };
 
 function triggerEvent() {
@@ -246,7 +246,7 @@ document.getElementById("sk4").onclick=()=>{const pt=10000n*(3n**BigInt(skLv[3]-
 setInterval(()=>{const c=totCPS();if(c>0n)add(c,null);},1000);
 setInterval(triggerEvent,25000);
 const bA=document.getElementById("b-auto");
-bA.onclick=()=>{if(timer){clearInterval(timer);timer=null;bA.classList.remove("active");bA.innerText="开启自动连点 (100粒/秒)";}else{bA.classList.add("active");bA.innerText="自动连点中...";timer=setInterval(()=>{add(10n*mult,"外挂自动数米...");if(bowl.firstChild)bowl.firstChild.remove();if(!bowl.children.length)spawn(40);},100);}};
+bA.onclick=()=>{if(timer){clearInterval(timer);timer=null;bA.classList.remove("active");bA.innerText="开启自动连点 (100粒/秒)";}else{bA.classList.add("active");bA.innerText="自动连点中...";timer=setInterval(()=>{add(10n*mult,null);if(bowl.firstChild)bowl.firstChild.remove();if(!bowl.children.length)spawn(40);},100);}};
 document.getElementById("b-ev").onclick=triggerEvent;
 document.getElementById("b-spoon").onclick=()=>{add(100000000n,"一勺舀走一亿粒！");spawn(40);};
 document.getElementById("b-win").onclick=()=>add(1000000000000000000n,"宇宙大爆炸！增加一百亿亿粒！");
