@@ -1,252 +1,100 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>一百亿亿粒大米模拟器（外挂版）</title>
-    <style>
-        body {
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background-color: #f4f1ea;
-            font-family: "Courier New", Courier, monospace;
-            color: #333;
-            user-select: none;
-        }
-        #bowl {
-            width: 320px;
-            height: 320px;
-            border-radius: 50%;
-            background-color: #fff;
-            border: 10px solid #d8d2c5;
-            box-shadow: inset 0 10px 25px rgba(0,0,0,0.08);
-            position: relative;
-            overflow: hidden;
-            cursor: crosshair;
-        }
-        .rice {
-            position: absolute;
-            width: 10px;
-            height: 5px;
-            background-color: #fdfdfd;
-            border: 1px solid #dcdcdc;
-            border-radius: 50%;
-            box-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-        }
-        .rice:hover {
-            border-color: #555;
-        }
-        #counter {
-            margin-top: 25px;
-            font-size: 16px;
-            font-weight: bold;
-            text-align: center;
-            line-height: 1.6;
-        }
-        #msg {
-            margin-top: 10px;
-            font-size: 13px;
-            color: #777;
-            height: 20px;
-            text-align: center;
-        }
-        /* 作弊器面板样式 */
-        #cheat-panel {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: #222;
-            color: #0f0;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            font-size: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            z-index: 999;
-        }
-        #cheat-panel h4 {
-            margin: 0 0 5px 0;
-            color: #fff;
-            border-bottom: 1px solid #444;
-            padding-bottom: 5px;
-        }
-        .cheat-btn {
-            background: #333;
-            color: #0f0;
-            border: 1px solid #0f0;
-            padding: 6px 10px;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 12px;
-            border-radius: 4px;
-            text-align: left;
-            transition: background 0.1s;
-        }
-        .cheat-btn:hover {
-            background: #0f0;
-            color: #000;
-        }
-        .cheat-btn.active {
-            background: #0f0;
-            color: #000;
-            font-weight: bold;
-        }
-    </style>
+<meta charset="UTF-8">
+<title>一百亿亿粒大米（悬浮外挂版）</title>
+<style>
+body{margin:0;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#f4f1ea;font-family:monospace;color:#333;user-select:none}
+#bowl{width:320px;height:320px;border-radius:50%;background:#fff;border:10px solid #d8d2c5;box-shadow:inset 0 10px 25px rgba(0,0,0,.08);position:relative;overflow:hidden;cursor:crosshair}
+.rice{position:absolute;width:10px;height:5px;background:#fdfdfd;border:1px solid #dcdcdc;border-radius:50%}
+.rice:hover{border-color:#555}
+#counter{margin-top:25px;font-size:16px;font-weight:bold;text-align:center;line-height:1.6}
+#msg{margin-top:10px;font-size:13px;color:#777;height:20px;text-align:center}
+#ball{position:fixed;bottom:24px;right:24px;width:50px;height:50px;border-radius:50%;background:#222;color:#0f0;border:2px solid #0f0;box-shadow:0 4px 12px rgba(0,255,0,.3);display:flex;justify-content:center;align-items:center;font-size:22px;cursor:pointer;z-index:1000}
+#panel{position:fixed;bottom:24px;right:24px;background:#222;color:#0f0;padding:15px;border-radius:10px;border:1px solid #0f0;box-shadow:0 8px 25px rgba(0,0,0,.4);font-size:12px;display:none;flex-direction:column;gap:8px;z-index:1001;min-width:220px}
+.head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #444;padding-bottom:8px;margin-bottom:4px}
+.head h4{margin:0;color:#fff;font-size:13px}
+#min{background:transparent;border:1px solid #666;color:#ccc;border-radius:4px;cursor:pointer;padding:2px 6px}
+.btn{background:#333;color:#0f0;border:1px solid #0f0;padding:7px 10px;cursor:pointer;font-family:inherit;font-size:12px;border-radius:4px;text-align:left}
+.btn:hover,.btn.active{background:#0f0;color:#000}
+</style>
 </head>
 <body>
-
-    <div id="bowl"></div>
-    <div id="counter">已数大米:<br>0 / 1,000,000,000,000,000,000 粒</div>
-    <div id="msg">请用鼠标精准点击每一粒米。</div>
-
-    <!-- 右下角外挂面板 -->
-    <div id="cheat-panel">
-        <h4>🛠️ 开发者作弊器 v1.0</h4>
-        <button class="cheat-btn" id="btn-auto">🤖 开启自动连点 (100粒/秒)</button>
-        <button class="cheat-btn" id="btn-spoon">🥄 拿大勺舀 (+1亿粒)</button>
-        <button class="cheat-btn" id="btn-quantum">⚡ 量子数米 (+100万亿粒)</button>
-        <button class="cheat-btn" id="btn-win">👑 一键直接通关</button>
-        <button class="cheat-btn" id="btn-reset" style="color:#ff5555; border-color:#ff5555;">🗑️ 删档清零重来</button>
-    </div>
-
-    <script>
-        let count = BigInt(localStorage.getItem('rice_count') || '0');
-        const target = 1000000000000000000n;
-        let lastClickTime = 0;
-        let autoTimer = null;
-
-        const bowl = document.getElementById('bowl');
-        const counterText = document.getElementById('counter');
-        const msgText = document.getElementById('msg');
-
-        function formatBigInt(num) {
-            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-        }
-
-        function spawnRiceBatch(amount = 60) {
-            bowl.innerHTML = '';
-            for (let i = 0; i < amount; i++) {
-                const rice = document.createElement('div');
-                rice.className = 'rice';
-                const angle = Math.random() * Math.PI * 2;
-                const radius = Math.sqrt(Math.random()) * 130;
-                const x = 155 + radius * Math.cos(angle);
-                const y = 155 + radius * Math.sin(angle);
-                const rot = Math.random() * 360;
-                
-                rice.style.left = `${x}px`;
-                rice.style.top = `${y}px`;
-                rice.style.transform = `rotate(${rot}deg)`;
-
-                rice.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const now = Date.now();
-                    if (now - lastClickTime < 150) {
-                        const lost = BigInt(Math.floor(Math.random() * 15) + 5);
-                        count = count > lost ? count - lost : 0n;
-                        msgText.style.color = '#d9534f';
-                        msgText.innerText = `点太快眼花看串行了！倒扣 ${lost} 粒重数。`;
-                    } else {
-                        addRice(1n, "一粒、两粒、三粒……");
-                        rice.remove();
-                        if (bowl.children.length === 0 && count < target) {
-                            spawnRiceBatch(60);
-                        }
-                    }
-                    lastClickTime = now;
-                });
-
-                bowl.appendChild(rice);
-            }
-        }
-
-        function addRice(amount, customMsg) {
-            if (count >= target) return;
-            count += amount;
-            if (count > target) count = target;
-            localStorage.setItem('rice_count', count.toString());
-            msgText.style.color = '#2e8b57';
-            msgText.innerText = customMsg;
-            updateUI();
-        }
-
-        bowl.addEventListener('click', () => {
-            if (count > 0n && count < target) {
-                count = count > 3n ? count - 3n : 0n;
-                localStorage.setItem('rice_count', count.toString());
-                msgText.style.color = '#d9534f';
-                msgText.innerText = "手滑戳到碗底，刚数的 3 粒混回去了。";
-                updateUI();
-            }
-        });
-
-        function updateUI() {
-            if (count >= target) {
-                bowl.innerHTML = '';
-                counterText.innerHTML = `已数大米:<br>${formatBigInt(target)} / ${formatBigInt(target)} 粒`;
-                msgText.style.color = '#2e8b57';
-                msgText.innerText = "🎉 恭喜！你用外挂征服了一百亿亿粒大米！";
-                if (autoTimer) {
-                    clearInterval(autoTimer);
-                    autoTimer = null;
-                    document.getElementById('btn-auto').classList.remove('active');
-                    document.getElementById('btn-auto').innerText = "🤖 开启自动连点 (100粒/秒)";
-                }
-            } else {
-                counterText.innerHTML = `已数大米:<br>${formatBigInt(count)} / ${formatBigInt(target)} 粒`;
-            }
-        }
-
-        // 作弊器按钮事件
-        const btnAuto = document.getElementById('btn-auto');
-        btnAuto.addEventListener('click', () => {
-            if (autoTimer) {
-                clearInterval(autoTimer);
-                autoTimer = null;
-                btnAuto.classList.remove('active');
-                btnAuto.innerText = "🤖 开启自动连点 (100粒/秒)";
-            } else {
-                btnAuto.classList.add('active');
-                btnAuto.innerText = "🤖 自动连点运行中...";
-                autoTimer = setInterval(() => {
-                    addRice(10n, "外挂自动数米中，解放双手...");
-                    if (bowl.firstChild) bowl.firstChild.remove();
-                    if (bowl.children.length === 0 && count < target) spawnRiceBatch(60);
-                }, 100);
-            }
-        });
-
-        document.getElementById('btn-spoon').addEventListener('click', () => {
-            addRice(100000000n, "🥄 哗啦！一勺舀走了一亿粒大米。");
-            spawnRiceBatch(60);
-        });
-
-        document.getElementById('btn-quantum').addEventListener('click', () => {
-            addRice(100000000000000n, "⚡ 发动量子波动数米法，瞬间清点一百万亿粒！");
-            spawnRiceBatch(60);
-        });
-
-        document.getElementById('btn-win').addEventListener('click', () => {
-            addRice(target, "👑 已开启上帝模式，直接通关。");
-        });
-
-        document.getElementById('btn-reset').addEventListener('click', () => {
-            count = 0n;
-            localStorage.setItem('rice_count', '0');
-            msgText.style.color = '#777';
-            msgText.innerText = "一切归零，请重新开始受苦。";
-            updateUI();
-            spawnRiceBatch(60);
-        });
-
-        updateUI();
-        if (count < target) spawnRiceBatch(60);
-    </script>
+<div id="bowl"></div>
+<div id="counter"></div>
+<div id="msg">请用鼠标精准点击每一粒米。</div>
+<div id="ball">🛠️</div>
+<div id="panel">
+<div class="head"><h4>🛠️ 开发者作弊器</h4><button id="min">➖</button></div>
+<button class="btn" id="b-auto">🤖 开启自动连点 (100粒/秒)</button>
+<button class="btn" id="b-spoon">🥄 拿大勺舀 (+1亿粒)</button>
+<button class="btn" id="b-quan">⚡ 量子数米 (+100万亿粒)</button>
+<button class="btn" id="b-win">👑 一键直接通关</button>
+<button class="btn" id="b-rst" style="color:#f55;border-color:#f55">🗑️ 删档清零重来</button>
+</div>
+<script>
+let count = BigInt(localStorage.getItem("rc") || "0");
+const target = 1000000000000000000n;
+let last = 0, timer = null;
+const bowl = document.getElementById("bowl"), cnt = document.getElementById("counter"), msg = document.getElementById("msg");
+const ball = document.getElementById("ball"), panel = document.getElementById("panel");
+ball.onclick = () => { ball.style.display = "none"; panel.style.display = "flex"; };
+document.getElementById("min").onclick = () => { panel.style.display = "none"; ball.style.display = "flex"; };
+const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+function spawn(n=60) {
+  bowl.innerHTML = "";
+  for(let i=0; i<n; i++) {
+    const r = document.createElement("div"); r.className = "rice";
+    const a = Math.random()*Math.PI*2, rad = Math.sqrt(Math.random())*130;
+    r.style.left = (155+rad*Math.cos(a))+"px"; r.style.top = (155+rad*Math.sin(a))+"px";
+    r.style.transform = "rotate("+(Math.random()*360)+"deg)";
+    r.onclick = e => {
+      e.stopPropagation(); const now = Date.now();
+      if(now - last < 150) {
+        const lost = BigInt(Math.floor(Math.random()*15)+5);
+        count = count > lost ? count - lost : 0n;
+        msg.style.color = "#d9534f"; msg.innerText = "点太快眼花看串行了！倒扣 "+lost+" 粒。";
+      } else {
+        add(1n, "一粒、两粒、三粒……"); r.remove();
+        if(!bowl.children.length && count < target) spawn(60);
+      }
+      last = now; update();
+    };
+    bowl.appendChild(r);
+  }
+}
+function add(amt, text) {
+  if(count >= target) return;
+  count += amt; if(count > target) count = target;
+  localStorage.setItem("rc", count.toString());
+  msg.style.color = "#2e8b57"; msg.innerText = text; update();
+}
+bowl.onclick = () => {
+  if(count > 0n && count < target) {
+    count = count > 3n ? count - 3n : 0n; localStorage.setItem("rc", count.toString());
+    msg.style.color = "#d9534f"; msg.innerText = "手滑戳到碗底，刚数的 3 粒混回去了。"; update();
+  }
+};
+function update() {
+  if(count >= target) {
+    bowl.innerHTML = ""; cnt.innerHTML = "已数大米:<br>"+fmt(target)+" / "+fmt(target)+" 粒";
+    msg.style.color = "#2e8b57"; msg.innerText = "🎉 恭喜！你用外挂征服了一百亿亿粒大米！";
+    if(timer) { clearInterval(timer); timer = null; document.getElementById("b-auto").classList.remove("active"); }
+  } else { cnt.innerHTML = "已数大米:<br>"+fmt(count)+" / "+fmt(target)+" 粒"; }
+}
+const bAuto = document.getElementById("b-auto");
+bAuto.onclick = () => {
+  if(timer) { clearInterval(timer); timer = null; bAuto.classList.remove("active"); bAuto.innerText = "🤖 开启自动连点 (100粒/秒)"; }
+  else {
+    bAuto.classList.add("active"); bAuto.innerText = "🤖 自动连点运行中...";
+    timer = setInterval(() => { add(10n, "外挂自动数米中..."); if(bowl.firstChild) bowl.firstChild.remove(); if(!bowl.children.length && count < target) spawn(60); }, 100);
+  }
+};
+document.getElementById("b-spoon").onclick = () => { add(100000000n, "🥄 哗啦！一勺舀走了一亿粒。"); spawn(60); };
+document.getElementById("b-quan").onclick = () => { add(100000000000000n, "⚡ 量子波动数米，瞬间清点一百万亿粒！"); spawn(60); };
+document.getElementById("b-win").onclick = () => add(target, "👑 已开启上帝模式，直接通关。");
+document.getElementById("b-rst").onclick = () => { count = 0n; localStorage.setItem("rc", "0"); msg.style.color = "#777"; msg.innerText = "一切归零，请重新受苦。"; update(); spawn(60); };
+update(); if(count < target) spawn(60);
+</script>
 </body>
 </html>
