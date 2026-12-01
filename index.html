@@ -110,7 +110,7 @@ function genDoc(forceEgg=false){
     pts.forEach(pt=>{
       const sp=document.createElement("span"); sp.innerText=pt.t;
       if(pt.s){ sp.className="target"; cnt++; sp.onclick=e=>{e.stopPropagation();wrongStreak=0;redactSpan(sp,true);logEl.style.color="#4ade80";logEl.innerText="成功涂黑机密，津贴 +"+(15*mult)+" 元。";}; }
-      else{ sp.className="normal"; sp.onclick=()=>{wrongStreak++;if(wrongStreak>=3){wrongStreak=0;logEl.style.color="#f87171";logEl.innerHTML="【彩蛋：局长查岗】连续涂坏公文！<button id='beg' style='background:#dc2626;color:#fff;border:none;padding:2px 8px;border-radius:4px;cursor:pointer;margin-left:6px'>滑跪求饶</button>";document.getElementById("beg").onclick=()=>{logEl.style.color="#4ade80";logEl.innerText="你递上一杯枸杞茶，局长原谅了你并免除罚款！";};}else{pay=Math.max(0,pay-30);save();logEl.style.color="#f87171";logEl.innerText="涂错了普通正文！扣罚 30 元！";}}; }
+      else{ sp.className="normal"; sp.onclick=()=>{wrongStreak++;if(wrongStreak>=3){wrongStreak=0;logEl.style.color="#f87171";logEl.innerHTML="【彩蛋：局长查岗】连续涂坏公文！<button id='beg' style='background:#dc2626;color:#fff;border:none;padding:2px 8px;border-radius:4px;cursor:pointer;margin-left:6px'>滑跪求饶</button>";document.getElementById("beg").onclick=()=>{logEl.style.color="#4ade80";logEl.innerText="你递上一杯枸杞茶，局长原谅了你并免除罚款！";};}else{ws++; if(ws>=3){ ws=0; logEl.style.color="#f87171"; logEl.innerHTML="【彩蛋：局长查岗】连续涂坏公文！<button onclick=\"logEl.innerText='递上枸杞茶，局长免除了罚款！'\" style=\"background:#dc2626;color:#fff;border:none;padding:2px 8px;cursor:pointer\">滑跪求饶</button>"; return; } pay=Math.max(0,pay-30);save();logEl.style.color="#f87171";logEl.innerText="涂错了普通正文！扣罚 30 元！";}}; }
       bodyEl.appendChild(sp);
     });
   }
@@ -131,6 +131,18 @@ document.getElementById("c-all").onclick=()=>document.querySelectorAll(".target:
 document.getElementById("c-egg").onclick=()=>genDoc(true);
 document.getElementById("c-money").onclick=()=>{pay+=50000;logEl.style.color="#4ade80";logEl.innerText="已篡改财务系统，津贴 +50000 元！";save();};
 document.getElementById("c-rst").onclick=()=>{docs=0;pay=0;eq=new Array(4).fill(0);save();genDoc();};
+
+let sc=0, ws=0;
+document.getElementById("stamp").style.cursor="pointer";
+document.getElementById("stamp").onclick=()=>{
+  sc++; if(sc>=5){ sc=0; pay+=888; save(); document.body.style.background="#fff"; setTimeout(()=>document.body.style.background="#1e2022",150); logEl.style.color="#facc15"; logEl.innerText="【彩蛋：记忆消除闪光】你什么也没看见，获得封口费 +888 元！"; }
+};
+const oldGen = genDoc;
+genDoc = function(){
+  oldGen();
+  if((docs+1)%5===0){ mult=10; document.getElementById("stamp").innerText="彩蛋特级-十倍赏金"; document.getElementById("dept").innerText="发文单位：宇宙真理委员会（触发十倍彩蛋档案！）"; }
+};
+
 save(); genDoc();
 </script>
 </body>
