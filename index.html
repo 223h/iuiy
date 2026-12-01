@@ -275,3 +275,91 @@ update(); spawn(40);
 </script>
 </body>
 </html>
+<script>
+let curr = Number(localStorage.getItem("bank_q") || 1);
+const myNum = 10000;
+let paused = false, speedMult = 1, hackTimer = null;
+const currEl = document.getElementById("curr"), waitEl = document.getElementById("wait"), logEl = document.getElementById("log");
+
+document.getElementById("ball").onclick = () => { document.getElementById("ball").style.display="none"; document.getElementById("panel").style.display="flex"; };
+document.getElementById("min").onclick = () => { document.getElementById("panel").style.display="none"; document.getElementById("ball").style.display="flex"; };
+
+function pad(n) { return n >= 10000 ? n.toString() : n.toString().padStart(4, "0"); }
+
+function render() {
+  currEl.innerText = "A-" + pad(curr);
+  localStorage.setItem("bank_q", curr);
+  if(curr >= myNum) {
+    waitEl.style.color = "#22c55e";
+    waitEl.innerText = "请 A-10000 号顾客到 3 号窗口办理业务！";
+    logEl.style.color = "#15803d";
+    logEl.innerText = "终于轮到你了！柜员说：系统维护，明天再来吧。";
+    if(hackTimer) { clearInterval(hackTimer); hackTimer = null; }
+  } else {
+    waitEl.style.color = "#f59e0b";
+    waitEl.innerText = "前方还有 " + (myNum - curr) + " 人正在等待";
+  }
+}
+
+function step(n, msg, color="#475569") {
+  if(curr >= myNum) return;
+  curr = Math.min(myNum, Math.max(1, curr + n));
+  if(msg) { logEl.style.color = color; logEl.innerText = msg; }
+  render();
+}
+
+// 正常缓慢叫号与随机折磨事件
+setInterval(() => {
+  if(paused || curr >= myNum) return;
+  const r = Math.random();
+  if(r < 0.08) {
+    paused = true;
+    logEl.style.color = "#dc2626"; logEl.innerText = "突发状况：柜员起身去倒水了，暂停叫号 5 秒...";
+    setTimeout(() => { paused = false; logEl.style.color = "#475569"; logEl.innerText = "柜员喝完水回来了，继续缓慢办理。"; }, 5000);
+  } else if(r < 0.14 && curr > 2) {
+    step(-1, "突发状况：有高级VIP客户直接插队，你的顺位倒退 1 位！", "#dc2626");
+  } else {
+    step(speedMult, speedMult > 1 ? "柜员收了好处，正在飞速办理业务..." : "叮咚，请 A-" + pad(curr + 1) + " 号办理业务。");
+  }
+}, 2500);
+
+function cd(btn, name, sec) {
+  btn.disabled = true; let l = sec; btn.innerText = name + " (" + l + "s)";
+  const t = setInterval(() => {
+    l--;
+    if(l <= 0) { clearInterval(t); btn.disabled = false; btn.innerText = name; }
+    else btn.innerText = name + " (" + l + "s)";
+  }, 1000);
+}
+
+document.getElementById("act-look").onclick = function() {
+  if(Math.random() < 0.25) step(1, "你眼神过于犀利，柜员紧张之下加快办完了一个号！", "#15803d");
+  else { logEl.style.color = "#475569"; logEl.innerText = "你探头看了一眼，前面的大爷还在慢悠悠找老花镜。"; }
+  cd(this, "探头张望", 3);
+};
+
+document.getElementById("act-vip").onclick = function() {
+  step(15, "你假装拿着黑卡走过去，趁乱往前混了 15 个号！", "#2563eb");
+  cd(this, "假装VIP插队", 10);
+};
+
+document.getElementById("act-fast").onclick = function() {
+  speedMult = 5;
+  logEl.style.color = "#2563eb"; logEl.innerText = "套近乎成功！接下来 10 秒办理速度提升 5 倍！";
+  setTimeout(() => { speedMult = 1; }, 10000);
+  cd(this, "递烟套近乎", 15);
+};
+
+const cAuto = document.getElementById("c-auto");
+cAuto.onclick = () => {
+  if(hackTimer) { clearInterval(hackTimer); hackTimer = null; cAuto.classList.remove("active"); cAuto.innerText = "黑入叫号机 (每秒跳15号)"; }
+  else { cAuto.classList.add("active"); cAuto.innerText = "叫号机已被黑入运行中..."; hackTimer = setInterval(() => step(15, "系统异常：叫号机正在疯狂跳号...", "#15803d"), 1000); }
+};
+document.getElementById("c-jump").onclick = () => step(1000, "系统崩溃重启，直接跳过了 1000 个号！", "#15803d");
+document.getElementById("c-now").onclick = () => step(9999 - curr, "已修改数据库，下一位就是你！", "#15803d");
+document.getElementById("c-rst").onclick = () => { curr = 1; paused = false; logEl.style.color = "#475569"; logEl.innerText = "你撕掉了旧小票，重新抽了一张 A-10000 号。"; render(); };
+
+render();
+</script>
+</body>
+</html>
