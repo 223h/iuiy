@@ -55,10 +55,10 @@ body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:f
   </div>
   <div id="msg">点击大米攒钱，抽奖或解锁成就！</div>
   <div id="skills">
-    <div class="sk-box"><button class="sk-btn" id="sk1">无影手 Lv.1</button><button class="up-btn" id="up1">升级</button></div>
-    <div class="sk-box"><button class="sk-btn" id="sk2">整碗吸取 Lv.1</button><button class="up-btn" id="up2">升级</button></div>
-    <div class="sk-box"><button class="sk-btn" id="sk3">放大洞察 Lv.1</button><button class="up-btn" id="up3">升级</button></div>
-    <div class="sk-box"><button class="sk-btn" id="sk4">召唤母鸡 Lv.1</button><button class="up-btn" id="up4">升级</button></div>
+    <div class="sk-box"><button class="sk-btn" id="sk1">无影手 Lv.1</button><button class="up-btn" id="up1">升级</button><button class="up-btn" id="up10-0">升10级</button></div>
+    <div class="sk-box"><button class="sk-btn" id="sk2">整碗吸取 Lv.1</button><button class="up-btn" id="up2">升级</button><button class="up-btn" id="up10-1">升10级</button></div>
+    <div class="sk-box"><button class="sk-btn" id="sk3">放大洞察 Lv.1</button><button class="up-btn" id="up3">升级</button><button class="up-btn" id="up10-2">升10级</button></div>
+    <div class="sk-box"><button class="sk-btn" id="sk4">召唤母鸡 Lv.1</button><button class="up-btn" id="up4">升级</button><button class="up-btn" id="up10-3">升10级</button></div>
   </div>
 </div>
 <div class="col">
@@ -191,12 +191,12 @@ function update() {
   document.getElementById("cps-cnt").innerText="自动挂机: "+fmt(totCPS())+" 粒/秒";
   const gb=document.getElementById("gacha-box");
   if(!gb.children.length){
-    [1000n,100000n].forEach((c,i)=>{
-      const b=document.createElement("button"); b.className="btn-g"; b.id="gb-"+i; b.style.marginRight="8px";
-      b.onclick=()=>drawBox(c); gb.appendChild(b);
+    [{n:"普通盲盒",c:1000n,t:1},{n:"普通十连",c:1000n,t:10},{n:"豪华盲盒",c:100000n,t:1},{n:"豪华十连",c:100000n,t:10},{n:"豪华百连",c:100000n,t:100}].forEach((x,i)=>{
+      const b=document.createElement("button"); b.className="btn-g"; b.id="gb-"+i; b.style.cssText="margin:0 6px 6px 0";
+      b.onclick=()=>{ for(let k=0;k<x.t;k++){ if(avail>=x.c) drawBox(x.c); } }; gb.appendChild(b);
     });
   }
-  [1000n,100000n].forEach((c,i)=>{ const b=document.getElementById("gb-"+i); b.innerText=(i===0?"普通盲盒 ":"豪华盲盒 ")+fmt(c); b.disabled=avail<c; });
+  [{n:"普通盲盒 ",c:1000n},{n:"普通十连 ",c:10000n},{n:"豪华盲盒 ",c:100000n},{n:"豪华十连 ",c:1000000n},{n:"豪华百连 ",c:10000000n}].forEach((x,i)=>{ const b=document.getElementById("gb-"+i); b.innerText=x.n+fmt(x.c); b.disabled=avail<x.c; });
 
   document.getElementById("ach-cnt").innerText=achs.length;
   const al=document.getElementById("ach-list"); al.innerHTML="";
@@ -236,7 +236,7 @@ function update() {
   hCfg.forEach((h,i)=>{ const c=hCost(i), b=document.getElementById("hb-"+i); document.getElementById("hn-"+i).innerText=h.n+" ("+helpers[i]+")"; b.innerText="招 "+fmt(c); b.disabled=avail<c; });
 }
 
-for(let i=0;i<4;i++) document.getElementById("up"+(i+1)).onclick=()=>{const c=sCost(i);if(avail>=c){avail-=c;skLv[i]++;save();update();}};
+for(let i=0;i<4;i++){ document.getElementById("up"+(i+1)).onclick=()=>{const c=sCost(i);if(avail>=c){avail-=c;skLv[i]++;save();update();}}; document.getElementById("up10-"+i).onclick=()=>{for(let k=0;k<10;k++){const c=sCost(i);if(avail>=c){avail-=c;skLv[i]++;}}save();update();}; }
 function cd(idx,sec){ const b=document.getElementById("sk"+(idx+1)), ns=["无影手","整碗吸取","放大洞察","召唤母鸡"]; cds[idx]=true;b.disabled=true;let l=sec;b.innerText=ns[idx]+"("+l+"s)"; const t=setInterval(()=>{l--;if(l<=0){clearInterval(t);cds[idx]=false;b.disabled=false;b.innerText=ns[idx]+" Lv."+skLv[idx];}else b.innerText=ns[idx]+"("+l+"s)";},1000); }
 document.getElementById("sk1").onclick=()=>{shadow=true;bowl.style.borderColor="#ff9800";setTimeout(()=>{shadow=false;bowl.style.borderColor="#d8d2c5";},3000);cd(0,8);};
 document.getElementById("sk2").onclick=()=>{add(BigInt(bowl.children.length||40)*BigInt(skLv[1])*mult,"整碗吸取成功！");spawn(40);cd(1,10);};
