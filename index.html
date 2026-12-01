@@ -2,18 +2,18 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>银行排队叫号模拟器</title>
+<title>永远在路上的外卖模拟器</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#eef2f6;font-family:monospace;color:#1e293b;user-select:none;padding:20px}
-.board{background:#0f172a;color:#ef4444;padding:24px 40px;border-radius:12px;border:6px solid #334155;text-align:center;width:100%;max-width:420px}
-.curr-num{font-size:48px;font-weight:bold;letter-spacing:4px;margin:8px 0}
-.board-sub{color:#f59e0b;font-size:14px}
-.ticket{background:#fff;border:2px dashed #94a3b8;padding:20px;margin-top:20px;border-radius:8px;text-align:center;width:100%;max-width:340px}
-.my-num{font-size:32px;font-weight:bold;margin:8px 0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#fefce8;font-family:monospace;color:#1e293b;user-select:none;padding:20px}
+.card{background:#fff;border:2px solid #eab308;border-radius:14px;padding:24px;width:100%;max-width:440px;box-shadow:0 8px 20px rgba(234,179,8,.15);text-align:center}
+.dist{font-size:42px;font-weight:bold;color:#ca8a04;margin:10px 0}
+.bar-bg{width:100%;height:18px;background:#fef08a;border-radius:9px;overflow:hidden;margin:15px 0}
+.bar-fill{height:100%;width:0%;background:#eab308;transition:width .3s}
 #log{margin-top:16px;font-size:14px;color:#475569;height:22px;text-align:center}
-.actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.btn{background:#fff;border:2px solid #475569;padding:10px 16px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:bold}
-.btn:disabled{background:#e2e8f0;border-color:#cbd5e1;color:#94a3b8}
+.actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{background:#fff;border:2px solid #ca8a04;color:#854d0e;padding:10px 16px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:bold}
+.btn:hover:not(:disabled){background:#fef9c3}
+.btn:disabled{background:#f1f5f9;border-color:#cbd5e1;color:#94a3b8}
 #ball{position:fixed;bottom:24px;right:24px;width:54px;height:54px;border-radius:50%;background:#111;color:#0f0;border:2px solid #0f0;display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:bold;cursor:pointer}
 #panel{position:fixed;bottom:24px;right:24px;background:#111;color:#0f0;padding:16px;border-radius:10px;border:1px solid #0f0;font-size:13px;display:none;flex-direction:column;gap:8px;min-width:220px}
 .cbtn{background:#222;color:#0f0;border:1px solid #0f0;padding:8px;cursor:pointer;font-family:inherit;font-size:12px;border-radius:5px;text-align:left}
@@ -21,57 +21,53 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-conten
 </style>
 </head>
 <body>
-<div class="board">
-  <div style="color:#94a3b8;font-size:14px">大厅叫号显示屏 - 3号普通窗口</div>
-  <div class="curr-num" id="curr">A-0001</div>
-  <div class="board-sub" id="wait">前方还有 9999 人正在等待</div>
+<div class="card">
+  <div style="font-size:14px;color:#64748b">骑手正在为您火速配送中</div>
+  <div class="dist" id="dist">10000 米</div>
+  <div style="font-size:13px;color:#854d0e" id="eta">预计送达时间：还有很久</div>
+  <div class="bar-bg"><div class="bar-fill" id="bar"></div></div>
 </div>
-<div class="ticket">
-  <div style="font-size:13px;color:#64748b">您的排队凭证</div>
-  <div class="my-num">A-10000</div>
-  <div style="font-size:12px;color:#94a3b8">过号作废，需重新取号</div>
-</div>
-<div id="log">大厅里弥漫着令人昏昏欲睡的空调风。</div>
+<div id="log">你饥肠辘辘地盯着手机屏幕上的地图。</div>
 <div class="actions">
-  <button class="btn" id="act-look">探头张望</button>
-  <button class="btn" id="act-vip">假装VIP插队</button>
-  <button class="btn" id="act-fast">递烟套近乎</button>
+  <button class="btn" id="act-call">打电话催单</button>
+  <button class="btn" id="act-tip">发红包打赏</button>
+  <button class="btn" id="act-down">提前下楼去等</button>
 </div>
 <div id="ball">外挂</div>
 <div id="panel">
-  <div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding-bottom:6px"><b style="color:#fff">叫号机后门程序</b><button id="min" style="background:none;border:1px solid #666;color:#ccc;cursor:pointer">收起</button></div>
-  <button class="cbtn" id="c-auto">黑入叫号机 (每秒跳15号)</button>
-  <button class="cbtn" id="c-jump">制造系统故障 (+1000号)</button>
-  <button class="cbtn" id="c-now">直接轮到我 (跳至 A-9999)</button>
-  <button class="cbtn" id="c-rst" style="color:#f55;border-color:#f55">撕掉小票重新取号</button>
+  <div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding-bottom:6px"><b style="color:#fff">外卖平台后台外挂</b><button id="min" style="background:none;border:1px solid #666;color:#ccc;cursor:pointer">收起</button></div>
+  <button class="cbtn" id="c-jet">改装喷气背包 (每秒飞50米)</button>
+  <button class="cbtn" id="c-warp">开启空间折叠 (-1000米)</button>
+  <button class="cbtn" id="c-here">直接闪现到楼下 (剩1米)</button>
+  <button class="cbtn" id="c-rst" style="color:#f55;border-color:#f55">重新再点一单</button>
 </div>
 <script>
-let curr=Number(localStorage.getItem("bank_q")||1), paused=false, mult=1, ht=null;
-const currEl=document.getElementById("curr"), waitEl=document.getElementById("wait"), logEl=document.getElementById("log");
+let dist=Number(localStorage.getItem("food_d")||10000), stop=false, speed=3, jt=null;
+const distEl=document.getElementById("dist"), barEl=document.getElementById("bar"), etaEl=document.getElementById("eta"), logEl=document.getElementById("log");
 document.getElementById("ball").onclick=()=>{document.getElementById("ball").style.display="none";document.getElementById("panel").style.display="flex";};
 document.getElementById("min").onclick=()=>{document.getElementById("panel").style.display="none";document.getElementById("ball").style.display="flex";};
-const pad=n=>n>=10000?""+n:("000"+n).slice(-4);
 function render(){
-  currEl.innerText="A-"+pad(curr); localStorage.setItem("bank_q",curr);
-  if(curr>=10000){ waitEl.style.color="#22c55e"; waitEl.innerText="请 A-10000 号到 3 号窗口！"; logEl.style.color="#15803d"; logEl.innerText="终于轮到你了！柜员说：系统维护，明天再来吧。"; if(ht){clearInterval(ht);ht=null;} }
-  else{ waitEl.style.color="#f59e0b"; waitEl.innerText="前方还有 "+(10000-curr)+" 人正在等待"; }
+  distEl.innerText=dist+" 米"; localStorage.setItem("food_d",dist);
+  barEl.style.width=((10000-dist)/100)+"%";
+  if(dist<=0){ etaEl.style.color="#15803d"; etaEl.innerText="外卖已送达！祝您用餐愉快！"; logEl.style.color="#15803d"; logEl.innerText="打开袋子一看：骑手把你的餐和别人的拿反了。"; if(jt){clearInterval(jt);jt=null;} }
+  else{ etaEl.style.color="#854d0e"; etaEl.innerText="已配送 "+((10000-dist)/100).toFixed(2)+"%"; }
 }
-function step(n,m,c="#475569"){ if(curr>=10000)return; curr=Math.min(10000,Math.max(1,curr+n)); if(m){logEl.style.color=c;logEl.innerText=m;} render(); }
+function move(m,msg,c="#475569"){ if(dist<=0)return; dist=Math.min(10000,Math.max(0,dist-m)); if(msg){logEl.style.color=c;logEl.innerText=msg;} render(); }
 setInterval(()=>{
-  if(paused||curr>=10000)return; const r=Math.random();
-  if(r<0.08){ paused=true; logEl.style.color="#dc2626"; logEl.innerText="柜员起身去倒水了，暂停叫号 5 秒..."; setTimeout(()=>{paused=false;logEl.style.color="#475569";logEl.innerText="柜员喝完水回来了。";},5000); }
-  else if(r<0.14&&curr>2){ step(-1,"有高级VIP客户插队，你的顺位倒退 1 位！","#dc2626"); }
-  else{ step(mult,mult>1?"柜员收了好处，正在飞速办理...":"叮咚，请 A-"+pad(curr+1)+" 号办理业务。"); }
-},2500);
+  if(stop||dist<=0)return; const r=Math.random();
+  if(r<0.09){ stop=true; logEl.style.color="#dc2626"; logEl.innerText="突发状况：骑手遇到一个 99 秒红灯，原地等待 5 秒..."; setTimeout(()=>{stop=false;logEl.style.color="#475569";logEl.innerText="绿灯亮了，骑手重新出发。";},5000); }
+  else if(r<0.16&&dist<9500){ move(-35,"突发状况：骑手顺路先去送了另一单，距离变远了 35 米！","#dc2626"); }
+  else{ move(speed,speed>3?"骑手收到打赏，正在逆风狂飙...":"骑手正在努力蹬车向你靠近..."); }
+},1500);
 function cd(b,n,s){ b.disabled=true; let l=s; b.innerText=n+" ("+l+"s)"; const t=setInterval(()=>{l--;if(l<=0){clearInterval(t);b.disabled=false;b.innerText=n;}else b.innerText=n+" ("+l+"s)";},1000); }
-document.getElementById("act-look").onclick=function(){ if(Math.random()<0.25)step(1,"柜员紧张之下加快办完了一个号！","#15803d"); else{logEl.style.color="#475569";logEl.innerText="前面的大爷还在慢悠悠找老花镜。";} cd(this,"探头张望",3); };
-document.getElementById("act-vip").onclick=function(){ step(15,"你假装拿着黑卡，趁乱往前混了 15 个号！","#2563eb"); cd(this,"假装VIP插队",10); };
-document.getElementById("act-fast").onclick=function(){ mult=5; logEl.style.color="#2563eb"; logEl.innerText="套近乎成功！10秒内办理速度提升5倍！"; setTimeout(()=>{mult=1;},10000); cd(this,"递烟套近乎",15); };
-const cA=document.getElementById("c-auto");
-cA.onclick=()=>{ if(ht){clearInterval(ht);ht=null;cA.classList.remove("active");cA.innerText="黑入叫号机 (每秒跳15号)";}else{cA.classList.add("active");cA.innerText="叫号机运行中...";ht=setInterval(()=>step(15,"系统异常：疯狂跳号中...","#15803d"),1000);} };
-document.getElementById("c-jump").onclick=()=>step(1000,"系统崩溃重启，直接跳过了 1000 个号！","#15803d");
-document.getElementById("c-now").onclick=()=>step(9999-curr,"已修改数据库，下一位就是你！","#15803d");
-document.getElementById("c-rst").onclick=()=>{ curr=1;paused=false;logEl.style.color="#475569";logEl.innerText="重新抽了一张 A-10000 号。";render(); };
+document.getElementById("act-call").onclick=function(){ if(Math.random()<0.3)move(20,"骑手在电话里喊：快到了快到了！瞬间加速 20 米！","#15803d"); else{logEl.style.color="#475569";logEl.innerText="电话占线中，骑手正在边骑车边接另外三个催单电话。";} cd(this,"打电话催单",4); };
+document.getElementById("act-tip").onclick=function(){ speed=15; logEl.style.color="#2563eb"; logEl.innerText="打赏成功！骑手开启电瓶车狂暴模式 10 秒！"; setTimeout(()=>{speed=3;},10000); cd(this,"发红包打赏",12); };
+document.getElementById("act-down").onclick=function(){ move(80,"你提前下楼走到小区门口，距离缩短了 80 米！","#2563eb"); cd(this,"提前下楼去等",15); };
+const cJ=document.getElementById("c-jet");
+cJ.onclick=()=>{ if(jt){clearInterval(jt);jt=null;cJ.classList.remove("active");cJ.innerText="改装喷气背包 (每秒飞50米)";}else{cJ.classList.add("active");cJ.innerText="喷气背包飞行中...";jt=setInterval(()=>move(50,"骑手开启喷气背包低空飞行...","#15803d"),1000);} };
+document.getElementById("c-warp").onclick=()=>move(1000,"触发空间折叠，骑手直接穿过虫洞前进 1000 米！","#15803d");
+document.getElementById("c-here").onclick=()=>move(dist-1,"骑手已闪现到你家楼下，还剩最后 1 米！","#15803d");
+document.getElementById("c-rst").onclick=()=>{ dist=10000;stop=false;logEl.style.color="#475569";logEl.innerText="你重新下了一单，距离再次变成 10000 米。";render(); };
 render();
 </script>
 </body>
