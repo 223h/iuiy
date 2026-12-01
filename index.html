@@ -2,18 +2,32 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>永远在路上的外卖模拟器</title>
+<title>绝密猎奇情报（装备与彩蛋版）</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#fefce8;font-family:monospace;color:#1e293b;user-select:none;padding:20px}
-.card{background:#fff;border:2px solid #eab308;border-radius:14px;padding:24px;width:100%;max-width:440px;box-shadow:0 8px 20px rgba(234,179,8,.15);text-align:center}
-.dist{font-size:42px;font-weight:bold;color:#ca8a04;margin:10px 0}
-.bar-bg{width:100%;height:18px;background:#fef08a;border-radius:9px;overflow:hidden;margin:15px 0}
-.bar-fill{height:100%;width:0%;background:#eab308;transition:width .3s}
-#log{margin-top:16px;font-size:14px;color:#475569;height:22px;text-align:center}
-.actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.btn{background:#fff;border:2px solid #ca8a04;color:#854d0e;padding:10px 16px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:bold}
-.btn:hover:not(:disabled){background:#fef9c3}
-.btn:disabled{background:#f1f5f9;border-color:#cbd5e1;color:#94a3b8}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#1e2022;font-family:monospace;color:#111;user-select:none;padding:20px;box-sizing:border-box;transition:background .2s}
+.flash{background:#fff!important}
+.hud{color:#e2e8f0;margin-bottom:12px;display:flex;gap:20px;font-size:15px;font-weight:bold;flex-wrap:wrap;justify-content:center}
+.shop-bar{width:100%;max-width:620px;background:#2b2d30;border:1px solid #475569;border-radius:8px;margin-bottom:14px;color:#e2e8f0}
+.shop-head{padding:10px 16px;cursor:pointer;display:flex;justify-content:space-between;font-weight:bold;font-size:14px}
+.shop-body{display:none;padding:12px 16px;border-top:1px solid #475569;flex-direction:column;gap:8px}
+.shop-bar.open .shop-body{display:flex}
+.eq-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;border-bottom:1px dashed #3f3f46;padding-bottom:6px}
+.buy-btn{background:#d97706;color:#fff;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;font-family:inherit;font-weight:bold;font-size:12px}
+.buy-btn:disabled{background:#52525b;cursor:not-allowed}
+.paper{background:#f7f3e8;width:100%;max-width:620px;min-height:300px;padding:30px;box-shadow:0 12px 35px rgba(0,0,0,.6);border-radius:4px;position:relative;box-sizing:border-box;line-height:2.1;font-size:16px;border-top:18px solid #991b1b}
+.egg-paper{border-top-color:#d97706!important;background:#fffbeb!important}
+.stamp{position:absolute;top:16px;right:24px;border:3px solid #991b1b;color:#991b1b;padding:2px 10px;font-weight:bold;font-size:13px;transform:rotate(6deg);cursor:pointer}
+.dept{font-size:12px;color:#64748b;font-weight:bold;margin-bottom:4px}
+.doc-title{font-size:19px;font-weight:bold;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:16px}
+.target{border-bottom:2px dashed #b91c1c;color:#991b1b;font-weight:bold;cursor:pointer;padding:2px 4px}
+.redacted{background:#111!important;color:#111!important;border-bottom:none!important;cursor:default;border-radius:2px}
+.normal{cursor:pointer}
+#log{margin-top:14px;color:#94a3b8;font-size:14px;min-height:22px;text-align:center}
+.act-bar{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.laser-btn,.next-btn{color:#fff;border:none;padding:11px 22px;font-size:14px;font-weight:bold;border-radius:6px;cursor:pointer;font-family:inherit;display:none}
+.laser-btn{background:#2563eb}
+.laser-btn:disabled{background:#475569;cursor:not-allowed}
+.next-btn{background:#15803d}
 #ball{position:fixed;bottom:24px;right:24px;width:54px;height:54px;border-radius:50%;background:#111;color:#0f0;border:2px solid #0f0;display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:bold;cursor:pointer}
 #panel{position:fixed;bottom:24px;right:24px;background:#111;color:#0f0;padding:16px;border-radius:10px;border:1px solid #0f0;font-size:13px;display:none;flex-direction:column;gap:8px;min-width:220px}
 .cbtn{background:#222;color:#0f0;border:1px solid #0f0;padding:8px;cursor:pointer;font-family:inherit;font-size:12px;border-radius:5px;text-align:left}
@@ -21,54 +35,103 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-conten
 </style>
 </head>
 <body>
-<div class="card">
-  <div style="font-size:14px;color:#64748b">骑手正在为您火速配送中</div>
-  <div class="dist" id="dist">10000 米</div>
-  <div style="font-size:13px;color:#854d0e" id="eta">预计送达时间：还有很久</div>
-  <div class="bar-bg"><div class="bar-fill" id="bar"></div></div>
+<div class="hud">
+  <div>已归档: <span id="docs" style="color:#4ade80">0</span> 份</div>
+  <div>保密津贴: <span id="pay" style="color:#facc15">0</span> 元</div>
+  <div>待涂黑: <span id="rem" style="color:#f87171">0</span> 处</div>
 </div>
-<div id="log">你饥肠辘辘地盯着手机屏幕上的地图。</div>
-<div class="actions">
-  <button class="btn" id="act-call">打电话催单</button>
-  <button class="btn" id="act-tip">发红包打赏</button>
-  <button class="btn" id="act-down">提前下楼去等</button>
+<div class="shop-bar" id="shop-bar">
+  <div class="shop-head" id="shop-toggle"><span>情报局高级装备军械库</span><span id="shop-tag">[展开]</span></div>
+  <div class="shop-body" id="shop-body"></div>
+</div>
+<div class="paper" id="paper">
+  <div class="stamp" id="stamp">绝密-深渊级</div>
+  <div class="dept" id="dept">异常现象收容第七科</div>
+  <div class="doc-title" id="d-title">猎奇情报编号 #0001</div>
+  <div id="d-body"></div>
+</div>
+<div id="log">提示：某些不起眼的地方藏着神秘彩蛋...</div>
+<div class="act-bar">
+  <button class="laser-btn" id="laser-btn">发射激光涂黑枪 (横扫5处)</button>
+  <button class="next-btn" id="next-btn">涂黑完成 - 盖章销毁并调取下一份</button>
 </div>
 <div id="ball">外挂</div>
 <div id="panel">
-  <div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding-bottom:6px"><b style="color:#fff">外卖平台后台外挂</b><button id="min" style="background:none;border:1px solid #666;color:#ccc;cursor:pointer">收起</button></div>
-  <button class="cbtn" id="c-jet">改装喷气背包 (每秒飞50米)</button>
-  <button class="cbtn" id="c-warp">开启空间折叠 (-1000米)</button>
-  <button class="cbtn" id="c-here">直接闪现到楼下 (剩1米)</button>
-  <button class="cbtn" id="c-rst" style="color:#f55;border-color:#f55">重新再点一单</button>
+  <div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding-bottom:6px"><b style="color:#fff">情报局摸鱼辅助器</b><button id="min" style="background:none;border:1px solid #666;color:#ccc;cursor:pointer">收起</button></div>
+  <button class="cbtn" id="c-auto">开启自动黑水笔 (自动涂黑)</button>
+  <button class="cbtn" id="c-all">一键整页全部涂黑</button>
+  <button class="cbtn" id="c-egg">强行调取彩蛋绝密档案</button>
+  <button class="cbtn" id="c-money">虚报保密津贴 (+50000元)</button>
+  <button class="cbtn" id="c-rst" style="color:#f55;border-color:#f55">清空所有记录重来</button>
 </div>
-<script>
-let dist=Number(localStorage.getItem("food_d")||10000), stop=false, speed=3, jt=null;
-const distEl=document.getElementById("dist"), barEl=document.getElementById("bar"), etaEl=document.getElementById("eta"), logEl=document.getElementById("log");
-document.getElementById("ball").onclick=()=>{document.getElementById("ball").style.display="none";document.getElementById("panel").style.display="flex";};
-document.getElementById("min").onclick=()=>{document.getElementById("panel").style.display="none";document.getElementById("ball").style.display="flex";};
-function render(){
-  distEl.innerText=dist+" 米"; localStorage.setItem("food_d",dist);
-  barEl.style.width=((10000-dist)/100)+"%";
-  if(dist<=0){ etaEl.style.color="#15803d"; etaEl.innerText="外卖已送达！祝您用餐愉快！"; logEl.style.color="#15803d"; logEl.innerText="打开袋子一看：骑手把你的餐和别人的拿反了。"; if(jt){clearInterval(jt);jt=null;} }
-  else{ etaEl.style.color="#854d0e"; etaEl.innerText="已配送 "+((10000-dist)/100).toFixed(2)+"%"; }
+function save(){
+  localStorage.setItem("red_v4",JSON.stringify({docs,pay,eq}));
+  docsEl.innerText=docs; payEl.innerText=pay;
+  laserBtn.style.display=eq>0?"inline-block":"none";
+  const sb=document.getElementById("shop-body");
+  if(!sb.children.length){
+    eqCfg.forEach((it,i)=>{
+      const r=document.createElement("div"); r.className="eq-row";
+      r.innerHTML="<div><b id='eqn-"+i+"'></b><div style='color:#94a3b8;font-size:11px'>"+it.d+"</div></div><button class='buy-btn' id='eqb-"+i+"'></button>";
+      sb.appendChild(r);
+      document.getElementById("eqb-"+i).onclick=()=>{ const cost=it.c*(eq[i]+1); if(pay>=cost&&eq[i]<it.max){pay-=cost;eq[i]++;save();logEl.style.color="#facc15";logEl.innerText="成功装备【"+it.n+"】！";} };
+    });
+  }
+  eqCfg.forEach((it,i)=>{
+    const cost=it.c*(eq[i]+1), b=document.getElementById("eqb-"+i);
+    document.getElementById("eqn-"+i).innerText=it.n+" ("+eq[i]+"/"+it.max+")";
+    if(eq[i]>=it.max){b.innerText="已满级";b.disabled=true;}else{b.innerText="购买 "+cost+"元";b.disabled=pay<cost;}
+  });
 }
-function move(m,msg,c="#475569"){ if(dist<=0)return; dist=Math.min(10000,Math.max(0,dist-m)); if(msg){logEl.style.color=c;logEl.innerText=msg;} render(); }
-setInterval(()=>{
-  if(stop||dist<=0)return; const r=Math.random();
-  if(r<0.09){ stop=true; logEl.style.color="#dc2626"; logEl.innerText="突发状况：骑手遇到一个 99 秒红灯，原地等待 5 秒..."; setTimeout(()=>{stop=false;logEl.style.color="#475569";logEl.innerText="绿灯亮了，骑手重新出发。";},5000); }
-  else if(r<0.16&&dist<9500){ move(-35,"突发状况：骑手顺路先去送了另一单，距离变远了 35 米！","#dc2626"); }
-  else{ move(speed,speed>3?"骑手收到打赏，正在逆风狂飙...":"骑手正在努力蹬车向你靠近..."); }
-},1500);
-function cd(b,n,s){ b.disabled=true; let l=s; b.innerText=n+" ("+l+"s)"; const t=setInterval(()=>{l--;if(l<=0){clearInterval(t);b.disabled=false;b.innerText=n;}else b.innerText=n+" ("+l+"s)";},1000); }
-document.getElementById("act-call").onclick=function(){ if(Math.random()<0.3)move(20,"骑手在电话里喊：快到了快到了！瞬间加速 20 米！","#15803d"); else{logEl.style.color="#475569";logEl.innerText="电话占线中，骑手正在边骑车边接另外三个催单电话。";} cd(this,"打电话催单",4); };
-document.getElementById("act-tip").onclick=function(){ speed=15; logEl.style.color="#2563eb"; logEl.innerText="打赏成功！骑手开启电瓶车狂暴模式 10 秒！"; setTimeout(()=>{speed=3;},10000); cd(this,"发红包打赏",12); };
-document.getElementById("act-down").onclick=function(){ move(80,"你提前下楼走到小区门口，距离缩短了 80 米！","#2563eb"); cd(this,"提前下楼去等",15); };
-const cJ=document.getElementById("c-jet");
-cJ.onclick=()=>{ if(jt){clearInterval(jt);jt=null;cJ.classList.remove("active");cJ.innerText="改装喷气背包 (每秒飞50米)";}else{cJ.classList.add("active");cJ.innerText="喷气背包飞行中...";jt=setInterval(()=>move(50,"骑手开启喷气背包低空飞行...","#15803d"),1000);} };
-document.getElementById("c-warp").onclick=()=>move(1000,"触发空间折叠，骑手直接穿过虫洞前进 1000 米！","#15803d");
-document.getElementById("c-here").onclick=()=>move(dist-1,"骑手已闪现到你家楼下，还剩最后 1 米！","#15803d");
-document.getElementById("c-rst").onclick=()=>{ dist=10000;stop=false;logEl.style.color="#475569";logEl.innerText="你重新下了一单，距离再次变成 10000 米。";render(); };
-render();
+
+function redactSpan(sp, splash){
+  if(sp.classList.contains("redacted"))return;
+  sp.classList.add("redacted"); pay+=15*mult;
+  if(splash && eq>0){ const nt=document.querySelector(".target:not(.redacted)"); if(nt)redactSpan(nt,false); }
+  const left=document.querySelectorAll(".target:not(.redacted)").length; remEl.innerText=left;
+  if(left===0){
+    logEl.style.color="#facc15"; logEl.innerText="本份情报已彻底脱敏！可以盖章销毁了。"; nextBtn.style.display="inline-block";
+    if(eq>0) setTimeout(()=>{if(nextBtn.style.display==="inline-block")nextBtn.click();},600);
+  }
+  save();
+}
+
+function genDoc(forceEgg=false){
+  nextBtn.style.display="none"; const num=docs+1;
+  isEgg = forceEgg || (num===7 || num===42 || num===66);
+  paperEl.classList.toggle("egg-paper", isEgg);
+  const lv=isEgg?{n:"彩蛋特级-十倍赏金",m:10}:pick(levels); mult=lv.m;
+  document.getElementById("stamp").innerText=lv.n;
+  document.getElementById("dept").innerText=isEgg?"发文单位：宇宙真理委员会（触发隐藏彩蛋档案！）":"发文单位："+pick(depts)+"（奖金倍率 "+mult+"x）";
+  titleEl.innerText=(isEgg?"【彩蛋绝密】猎奇情报 #":"绝密猎奇情报 #")+String(num).padStart(4,"0");
+  bodyEl.innerHTML=""; let cnt=0;
+  for(let p=0;p<3;p++){
+    const pts=isEgg?[{t:"【最高机密】本宇宙其实是",s:false},{t:"程序员用几百行代码敲出来的网页游戏",s:true},{t:"，而屏幕前",s:false},{t:"疯狂涂黑文字的你",s:true},{t:"，已被认定为",s:false},{t:"全宇宙顶级摸鱼大师",s:true},{t:"。 ",s:false}]:[{t:"【机密记录】于",s:false},{t:pick(times),s:true},{t:"，在",s:false},{t:pick(places),s:true},{t:"，监控捕捉到",s:false},{t:pick(witnesses),s:true},{t:"竟然",s:false},{t:pick(actions),s:true},{t:"一个",s:false},{t:pick(anomalies),s:true},{t:"，",s:false},{t:pick(results),s:true},{t:" ",s:false}];
+    pts.forEach(pt=>{
+      const sp=document.createElement("span"); sp.innerText=pt.t;
+      if(pt.s){ sp.className="target"; cnt++; sp.onclick=e=>{e.stopPropagation();wrongStreak=0;redactSpan(sp,true);logEl.style.color="#4ade80";logEl.innerText="成功涂黑机密，津贴 +"+(15*mult)+" 元。";}; }
+      else{ sp.className="normal"; sp.onclick=()=>{wrongStreak++;if(wrongStreak>=3){wrongStreak=0;logEl.style.color="#f87171";logEl.innerHTML="【彩蛋：局长查岗】连续涂坏公文！<button id='beg' style='background:#dc2626;color:#fff;border:none;padding:2px 8px;border-radius:4px;cursor:pointer;margin-left:6px'>滑跪求饶</button>";document.getElementById("beg").onclick=()=>{logEl.style.color="#4ade80";logEl.innerText="你递上一杯枸杞茶，局长原谅了你并免除罚款！";};}else{pay=Math.max(0,pay-30);save();logEl.style.color="#f87171";logEl.innerText="涂错了普通正文！扣罚 30 元！";}}; }
+      bodyEl.appendChild(sp);
+    });
+  }
+  remEl.innerText=cnt;
+}
+
+nextBtn.onclick=()=>{ docs++; const b=100*mult; pay+=b; save(); logEl.style.color="#94a3b8"; logEl.innerText="情报已归档，结案奖金 +"+b+" 元。"; genDoc(); };
+laserBtn.onclick=()=>{
+  const ts=Array.from(document.querySelectorAll(".target:not(.redacted)")).slice(0,5); ts.forEach(t=>redactSpan(t,false));
+  logEl.style.color="#60a5fa"; logEl.innerText="激光涂黑枪发射！横扫 "+ts.length+" 处机密！";
+  laserBtn.disabled=true; let l=10; laserBtn.innerText="激光充能中 ("+l+"s)";
+  const cd=setInterval(()=>{l--;if(l<=0){clearInterval(cd);laserBtn.disabled=false;laserBtn.innerText="发射激光涂黑枪 (横扫5处)";}else laserBtn.innerText="激光充能中 ("+l+"s)";},1000);
+};
+setInterval(()=>{ if(eq>0){ const ts=Array.from(document.querySelectorAll(".target:not(.redacted)")).slice(0,eq); if(ts.length){ts.forEach(t=>redactSpan(t,false));logEl.style.color="#4ade80";logEl.innerText="夜班实习生自动涂黑了 "+ts.length+" 处机密。";} } },3000);
+const cA=document.getElementById("c-auto");
+cA.onclick=()=>{ if(at){clearInterval(at);at=null;cA.classList.remove("active");cA.innerText="开启自动黑水笔 (自动涂黑)";}else{cA.classList.add("active");cA.innerText="自动黑水笔工作中...";at=setInterval(()=>{const t=document.querySelector(".target:not(.redacted)");if(t)t.click();else if(nextBtn.style.display==="inline-block")nextBtn.click();},250);} };
+document.getElementById("c-all").onclick=()=>document.querySelectorAll(".target:not(.redacted)").forEach(t=>redactSpan(t,false));
+document.getElementById("c-egg").onclick=()=>genDoc(true);
+document.getElementById("c-money").onclick=()=>{pay+=50000;logEl.style.color="#4ade80";logEl.innerText="已篡改财务系统，津贴 +50000 元！";save();};
+document.getElementById("c-rst").onclick=()=>{docs=0;pay=0;eq=new Array(4).fill(0);save();genDoc();};
+save(); genDoc();
 </script>
 </body>
 </html>
