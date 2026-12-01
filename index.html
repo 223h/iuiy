@@ -2,451 +2,76 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>无限数米模拟器（盲盒与成就版）</title>
+<title>银行排队叫号模拟器</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;background:#f4f1ea;font-family:monospace;color:#333;user-select:none;gap:20px;padding:20px;box-sizing:border-box;flex-wrap:wrap}
-.col{display:flex;flex-direction:column;gap:15px}
-.main-area{align-items:center;width:420px}
-#event-banner{min-height:34px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold;background:#e8e3d7;color:#555;width:100%;box-sizing:border-box;text-align:center}
-.ev-alert{background:#fee2e2!important;color:#b91c1c!important;border:1px solid #ef4444}
-.ev-good{background:#dcfce7!important;color:#15803d!important;border:1px solid #22c55e}
-.ev-btn{background:#b91c1c;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:bold}
-#bowl{width:300px;height:300px;border-radius:50%;background:#fff;border:10px solid #d8d2c5;box-shadow:inset 0 10px 25px rgba(0,0,0,.08);position:relative;overflow:hidden;cursor:pointer}
-.rice{position:absolute;width:20px;height:10px;background:#fff;border:2px solid #bbb;border-radius:50%;cursor:pointer}
-.gold-rice{width:26px!important;height:13px!important;background:#facc15!important;border:2px solid #a16207!important;z-index:10}
-.big-rice .rice{width:28px;height:14px;border-color:#d97706}
-#stats{text-align:center;line-height:1.5;font-size:13px}
-.avail-txt{font-size:17px;font-weight:bold;color:#d97706}
-.cps-txt{color:#2e8b57;font-weight:bold}
-#msg{font-size:12px;color:#666;height:18px;text-align:center}
-#skills{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-.sk-box{display:flex;gap:4px}
-.sk-btn{flex:1;background:#fff;border:2px solid #8b7d6b;color:#4a4033;padding:8px 6px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:bold}
-.sk-btn:disabled{background:#e0dcd3;border-color:#aaa;color:#888}
-.up-btn{background:#fef3c7;border:2px solid #d97706;color:#92400e;padding:6px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:bold}
-.up-btn:disabled{opacity:.5}
-.box{background:#fff;border:2px solid #d8d2c5;border-radius:12px;padding:14px;width:320px;box-sizing:border-box}
-.box h3{margin:0 0 10px 0;font-size:15px;border-bottom:2px solid #f4f1ea;padding-bottom:6px;color:#4a4033}
-.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed #eee;font-size:12px}
-.btn-g{background:#2e8b57;color:#fff;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:bold}
-.btn-g:disabled{background:#ccc}
-.btn-b{background:#2563eb;color:#fff;border:none;padding:6px 8px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:bold;margin-left:4px}
-.btn-b:disabled{background:#ccc}
-.ach-item{padding:6px 8px;margin-bottom:6px;border-radius:6px;background:#f9f8f6;border:1px solid #e5e0d8;font-size:12px;color:#888}
-.ach-done{background:#fef3c7;border-color:#f59e0b;color:#92400e;font-weight:bold}
-#ball{position:fixed;bottom:20px;right:20px;width:50px;height:50px;border-radius:50%;background:#222;color:#0f0;border:2px solid #0f0;display:flex;justify-content:center;align-items:center;font-size:13px;font-weight:bold;cursor:pointer;z-index:1000}
-#panel{position:fixed;bottom:20px;right:20px;background:#222;color:#0f0;padding:14px;border-radius:10px;border:1px solid #0f0;font-size:12px;display:none;flex-direction:column;gap:7px;z-index:1001;min-width:220px}
-.cbtn{background:#333;color:#0f0;border:1px solid #0f0;padding:7px 9px;cursor:pointer;font-family:inherit;font-size:12px;border-radius:5px;text-align:left}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#eef2f6;font-family:monospace;color:#1e293b;user-select:none;padding:20px}
+.board{background:#0f172a;color:#ef4444;padding:24px 40px;border-radius:12px;border:6px solid #334155;text-align:center;width:100%;max-width:420px}
+.curr-num{font-size:48px;font-weight:bold;letter-spacing:4px;margin:8px 0}
+.board-sub{color:#f59e0b;font-size:14px}
+.ticket{background:#fff;border:2px dashed #94a3b8;padding:20px;margin-top:20px;border-radius:8px;text-align:center;width:100%;max-width:340px}
+.my-num{font-size:32px;font-weight:bold;margin:8px 0}
+#log{margin-top:16px;font-size:14px;color:#475569;height:22px;text-align:center}
+.actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{background:#fff;border:2px solid #475569;padding:10px 16px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:bold}
+.btn:disabled{background:#e2e8f0;border-color:#cbd5e1;color:#94a3b8}
+#ball{position:fixed;bottom:24px;right:24px;width:54px;height:54px;border-radius:50%;background:#111;color:#0f0;border:2px solid #0f0;display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:bold;cursor:pointer}
+#panel{position:fixed;bottom:24px;right:24px;background:#111;color:#0f0;padding:16px;border-radius:10px;border:1px solid #0f0;font-size:13px;display:none;flex-direction:column;gap:8px;min-width:220px}
+.cbtn{background:#222;color:#0f0;border:1px solid #0f0;padding:8px;cursor:pointer;font-family:inherit;font-size:12px;border-radius:5px;text-align:left}
 .cbtn:hover,.cbtn.active{background:#0f0;color:#000}
-
-.box h3 { cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; }
-.box.open h3 { margin-bottom: 10px; border-bottom: 2px solid #f4f1ea; padding-bottom: 6px; }
-.box h3 { border-bottom: none; padding-bottom: 0; }
-.box > div { display: none; }
-.box.open > div { display: block; }
-
 </style>
 </head>
 <body>
-<div class="col">
-  <div class="box"><h3>神秘盲盒抽奖机</h3><div style="font-size:12px;color:#666;margin-bottom:8px">消耗大米抽取永久全局产米倍率或海量米粒！</div><div id="gacha-box"></div></div>
-  <div class="box"><h3>成就图鉴 (<span id="ach-cnt">0</span>/6)</h3><div id="ach-list"></div></div>
+<div class="board">
+  <div style="color:#94a3b8;font-size:14px">大厅叫号显示屏 - 3号普通窗口</div>
+  <div class="curr-num" id="curr">A-0001</div>
+  <div class="board-sub" id="wait">前方还有 9999 人正在等待</div>
 </div>
-<div class="col main-area">
-  <div id="event-banner">当前风平浪静，专心数米中...</div>
-  <div id="bowl"></div>
-  <div id="stats">
-    <div id="tot-cnt" style="font-weight:bold"></div>
-    <div class="avail-txt" id="avl-cnt"></div>
-    <div class="cps-txt" id="cps-cnt"></div>
-  </div>
-  <div id="msg">点击大米攒钱，抽奖或解锁成就！</div>
-  <div id="skills">
-    <div class="sk-box"><button class="sk-btn" id="sk1">无影手 Lv.1</button><button class="up-btn" id="up1">升级</button><button class="up-btn" id="up10-0">升10级</button></div>
-    <div class="sk-box"><button class="sk-btn" id="sk2">整碗吸取 Lv.1</button><button class="up-btn" id="up2">升级</button><button class="up-btn" id="up10-1">升10级</button></div>
-    <div class="sk-box"><button class="sk-btn" id="sk3">放大洞察 Lv.1</button><button class="up-btn" id="up3">升级</button><button class="up-btn" id="up10-2">升10级</button></div>
-    <div class="sk-box"><button class="sk-btn" id="sk4">召唤母鸡 Lv.1</button><button class="up-btn" id="up4">升级</button><button class="up-btn" id="up10-3">升10级</button></div>
-  </div>
+<div class="ticket">
+  <div style="font-size:13px;color:#64748b">您的排队凭证</div>
+  <div class="my-num">A-10000</div>
+  <div style="font-size:12px;color:#94a3b8">过号作废，需重新取号</div>
 </div>
-<div class="col">
-  <div class="box"><h3>消耗品道具铺</h3><div id="item-list"></div></div>
-  <div class="box"><h3>挂机帮手招募处</h3><div id="shop-list"></div></div>
+<div id="log">大厅里弥漫着令人昏昏欲睡的空调风。</div>
+<div class="actions">
+  <button class="btn" id="act-look">探头张望</button>
+  <button class="btn" id="act-vip">假装VIP插队</button>
+  <button class="btn" id="act-fast">递烟套近乎</button>
 </div>
 <div id="ball">外挂</div>
 <div id="panel">
-  <div style="display:flex;justify-content:space-between;border-bottom:1px solid #444;padding-bottom:6px"><b style="color:#fff">开发者作弊器</b><button id="min" style="background:none;border:1px solid #666;color:#ccc;cursor:pointer">收起</button></div>
-  <button class="cbtn" id="b-auto">开启自动连点 (100粒/秒)</button>
-  <button class="cbtn" id="b-ev">立即触发随机奇遇</button>
-  <button class="cbtn" id="b-spoon">拿大勺舀 (+1亿粒)</button>
-  <button class="cbtn" id="b-win">宇宙大爆炸 (+100亿亿粒)</button>
-  <button class="cbtn" id="b-rst" style="color:#f55;border-color:#f55">删档清零重来</button>
+  <div style="display:flex;justify-content:space-between;border-bottom:1px solid #333;padding-bottom:6px"><b style="color:#fff">叫号机后门程序</b><button id="min" style="background:none;border:1px solid #666;color:#ccc;cursor:pointer">收起</button></div>
+  <button class="cbtn" id="c-auto">黑入叫号机 (每秒跳15号)</button>
+  <button class="cbtn" id="c-jump">制造系统故障 (+1000号)</button>
+  <button class="cbtn" id="c-now">直接轮到我 (跳至 A-9999)</button>
+  <button class="cbtn" id="c-rst" style="color:#f55;border-color:#f55">撕掉小票重新取号</button>
 </div>
 <script>
-let st = JSON.parse(localStorage.getItem("rice_v4") || "null") || {total:"0",avail:"0",skLv:[1,1,1,1],helpers:[0,0,0,0],items:[0,0,0],mult:1,clicks:0,bugs:0,draws:0,achs:[]};
-let total=BigInt(st.total), avail=BigInt(st.avail), skLv=st.skLv, helpers=st.helpers, items=st.items, mult=BigInt(st.mult||1);
-let clicks=st.clicks||0, bugs=st.bugs||0, draws=st.draws||0, achs=st.achs||[];
-let last=0, timer=null, shadow=false, mag=false, cpsM=1n, cds=[false,false,false,false], bugT=null;
-
-const hCfg=[{n:"眼神极好老奶奶",c:50n,p:5n},{n:"光学分选机",c:2000n,p:250n},{n:"基因改造蚁群",c:100000n,p:15000n},{n:"量子计算阵列",c:10000000n,p:2000000n}];
-const iCfg=[{n:"高倍放大镜",d:"15秒防眼花且大米放大",c:500n},{n:"三倍时间沙漏",d:"10秒帮手产出翻3倍",c:3000n},{n:"自动杀虫剂",d:"被动：自动消灭米虫",c:1000n}];
-const aCfg=[
-  {id:0,t:"初出茅庐：累计手动点击 50 粒大米",chk:()=>clicks>=50},
-  {id:1,t:"夕阳红战队：招募 10 名老奶奶",chk:()=>helpers[0]>=10},
-  {id:2,t:"米虫克星：累计消灭 3 只入侵米虫",chk:()=>bugs>=3},
-  {id:3,t:"盲盒赌徒：累计开启 5 次神秘盲盒",chk:()=>draws>=5},
-  {id:4,t:"百万富翁：累计总数突破 1,000,000 粒",chk:()=>total>=1000000n},
-  {id:5,t:"神级倍率：永久全局倍率达到 5 倍",chk:()=>mult>=5n}
-];
-
-const bowl=document.getElementById("bowl"), msg=document.getElementById("msg"), banner=document.getElementById("event-banner");
+let curr=Number(localStorage.getItem("bank_q")||1), paused=false, mult=1, ht=null;
+const currEl=document.getElementById("curr"), waitEl=document.getElementById("wait"), logEl=document.getElementById("log");
 document.getElementById("ball").onclick=()=>{document.getElementById("ball").style.display="none";document.getElementById("panel").style.display="flex";};
 document.getElementById("min").onclick=()=>{document.getElementById("panel").style.display="none";document.getElementById("ball").style.display="flex";};
-const fmt=n=>n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");
-const save=()=>localStorage.setItem("rice_v4",JSON.stringify({total:total.toString(),avail:avail.toString(),skLv,helpers,items,mult:Number(mult),clicks,bugs,draws,achs}));
-const hCost=i=>hCfg[i].c*(13n**BigInt(helpers[i]))/(10n**BigInt(helpers[i]));
-const sCost=i=>[100n,200n,300n,500n][i]*(2n**BigInt(skLv[i]-1));
-const totCPS=()=>hCfg.reduce((a,h,i)=>a+BigInt(helpers[i])*h.p,0n)*cpsM*mult;
-
-function drawBox(cost) {
-  if(avail < cost) return;
-  avail -= cost; draws++;
-  const r = Math.random();
-  if(r < 0.25) {
-    mult += 1n;
-    setMsg("盲盒大吉！永久全局产米倍率 +1（当前 "+mult+" 倍）！","#d97706",3000);
-  } else if(r < 0.65) {
-    const win = cost * 3n;
-    add(win, "盲盒开出三倍返利！获得 "+fmt(win)+" 粒大米！", 3000);
-  } else {
-    const win = cost / 2n;
-    add(win, "盲盒开出安慰奖，返还 "+fmt(win)+" 粒大米。", 3000);
-  }
-  save(); update();
+const pad=n=>n>=10000?""+n:("000"+n).slice(-4);
+function render(){
+  currEl.innerText="A-"+pad(curr); localStorage.setItem("bank_q",curr);
+  if(curr>=10000){ waitEl.style.color="#22c55e"; waitEl.innerText="请 A-10000 号到 3 号窗口！"; logEl.style.color="#15803d"; logEl.innerText="终于轮到你了！柜员说：系统维护，明天再来吧。"; if(ht){clearInterval(ht);ht=null;} }
+  else{ waitEl.style.color="#f59e0b"; waitEl.innerText="前方还有 "+(10000-curr)+" 人正在等待"; }
 }
-
-
-const toastBox = document.createElement("div");
-toastBox.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:9999;pointer-events:none;";
-document.body.appendChild(toastBox);
-function showToast(text) {
-  const t = document.createElement("div");
-  t.style.cssText = "background:#fef3c7;color:#92400e;border:2px solid #f59e0b;padding:12px 24px;border-radius:8px;font-weight:bold;font-size:15px;box-shadow:0 4px 15px rgba(0,0,0,0.2);text-align:center;";
-  t.innerText = text;
-  toastBox.appendChild(t);
-  setTimeout(() => t.remove(), 4000);
-}
-
-function checkAchs() {
-  let newly = false;
-  aCfg.forEach(a => {
-    if(!achs.includes(a.id) && a.chk()) {
-      achs.push(a.id); newly = true;
-      msg.style.color="#d97706"; msg.innerText="解锁成就【"+a.t.split("：")[0]+"】！";
-    }
-  });
-  if(newly) save();
-}
-function spawn(n=40) {
-  bowl.innerHTML="";
-  for(let i=0;i<n;i++){
-    const r=document.createElement("div"); r.className="rice";
-    const a=Math.random()*Math.PI*2, rad=Math.sqrt(Math.random())*120;
-    r.style.left=(140+rad*Math.cos(a))+"px"; r.style.top=(145+rad*Math.sin(a))+"px";
-    r.style.transform="rotate("+(Math.random()*360)+"deg)";
-    r.onclick=e=>{
-      e.stopPropagation(); const now=Date.now();
-      if(!shadow && !mag && now-last<150){
-        const lost=BigInt(Math.floor(Math.random()*10)+5);
-        avail=avail>lost?avail-lost:0n; msg.style.color="#d9534f"; msg.innerText="点太快眼花！倒扣 "+lost+" 粒。";
-      } else {
-        clicks++; const g=(shadow?BigInt(skLv[0]*2):1n)*mult;
-        add(g, shadow?"无影手暴击！+"+fmt(g)+" 粒！":"一粒、两粒……");
-        r.remove(); if(!bowl.children.length) spawn(40);
-      }
-      last=now; save(); update();
-    };
-    bowl.appendChild(r);
-  }
-}
-
-let msgLock=0; function setMsg(t,c="#2e8b57",lock=0){if(Date.now()<msgLock&&!lock)return;msg.style.color=c;msg.innerText=t;if(lock)msgLock=Date.now()+lock;} function add(amt, txt, lock=0) { total+=amt; avail+=amt; if(txt)setMsg(txt,"#2e8b57",lock); save(); update(); }
-bowl.onclick=()=>{ if(avail>0n){ avail=avail>3n?avail-3n:0n; msg.style.color="#d9534f"; msg.innerText="戳到碗底掉3粒。"; save(); update(); } };
-
-function triggerEvent() {
-  if(bugT) return;
-  const r=Math.floor(Math.random()*3); banner.className="";
-  if(r===0){
-    const b=totCPS()*50n+500n*mult; add(b,null); banner.className="ev-good"; banner.innerText="奇遇【丰收神迹】：获得 "+fmt(b)+" 粒大米！";
-    setTimeout(()=>{banner.className="";banner.innerText="当前风平浪静，专心数米中...";},5000);
-  } else if(r===1){
-    if(items[2]>0){ items[2]--; bugs++; save(); update(); banner.className="ev-good"; banner.innerText="杀虫剂自动消灭了入侵米虫！"; setTimeout(()=>{banner.className="";banner.innerText="当前风平浪静，专心数米中...";},4000); return; }
-    banner.className="ev-alert"; banner.innerHTML="警告【米虫入侵】：正在偷吃大米！<button class='ev-btn' id='kb'>拍死米虫</button>";
-    let s=8; bugT=setInterval(()=>{ s--; const e=avail/20n+10n; avail=avail>e?avail-e:0n; save(); update(); if(s<=0){clearInterval(bugT);bugT=null;banner.className="";banner.innerText="米虫吃饱跑了...";} },1000);
-    document.getElementById("kb").onclick=()=>{ clearInterval(bugT); bugT=null; bugs++; save(); update(); banner.className="ev-good"; banner.innerText="成功拍死米虫！"; setTimeout(()=>{banner.className="";banner.innerText="当前风平浪静，专心数米中...";},4000); };
-  } else {
-    banner.className="ev-good"; banner.innerText="奇遇【黄金米粒】：快点中碗里的黄金米！";
-    const gr=document.createElement("div"); gr.className="rice gold-rice"; gr.style.left="137px"; gr.style.top="143px";
-    gr.onclick=e=>{ e.stopPropagation(); gr.remove(); const p=totCPS()*80n+2000n*mult; add(p,"点中黄金米！获得 "+fmt(p)+" 粒！"); banner.className=""; banner.innerText="当前风平浪静，专心数米中..."; };
-    bowl.appendChild(gr); setTimeout(()=>{if(gr.parentNode){gr.remove();banner.className="";banner.innerText="黄金米消失了...";}},6000);
-  }
-}
-
-function update() {
-  checkAchs();
-  document.getElementById("tot-cnt").innerText="累计: "+fmt(total)+" 粒 | 全局倍率: "+mult+"倍";
-  document.getElementById("avl-cnt").innerText="可用大米: "+fmt(avail)+" 粒";
-  document.getElementById("cps-cnt").innerText="自动挂机: "+fmt(totCPS())+" 粒/秒";
-  const gb=document.getElementById("gacha-box");
-  if(!gb.children.length){
-    [{n:"普通盲盒",c:1000n,t:1},{n:"普通十连",c:1000n,t:10},{n:"豪华盲盒",c:100000n,t:1},{n:"豪华十连",c:100000n,t:10},{n:"豪华百连",c:100000n,t:100}].forEach((x,i)=>{
-      const b=document.createElement("button"); b.className="btn-g"; b.id="gb-"+i; b.style.cssText="margin:0 6px 6px 0";
-      b.onclick=()=>{ for(let k=0;k<x.t;k++){ if(avail>=x.c) drawBox(x.c); } }; gb.appendChild(b);
-    });
-  }
-  [{n:"普通盲盒 ",c:1000n},{n:"普通十连 ",c:10000n},{n:"豪华盲盒 ",c:100000n},{n:"豪华十连 ",c:1000000n},{n:"豪华百连 ",c:10000000n}].forEach((x,i)=>{ const b=document.getElementById("gb-"+i); b.innerText=x.n+fmt(x.c); b.disabled=avail<x.c; });
-
-  document.getElementById("ach-cnt").innerText=achs.length;
-  const al=document.getElementById("ach-list"); al.innerHTML="";
-  aCfg.forEach(a=>{ const d=document.createElement("div"); d.className="ach-item"+(achs.includes(a.id)?" ach-done":""); d.innerText=(achs.includes(a.id)?"[已达成] ":"[未解锁] ")+a.t; al.appendChild(d); });
-
-  const names=["无影手","整碗吸取","放大洞察","召唤母鸡"];
-  for(let i=0;i<4;i++){
-    if(!cds[i]) document.getElementById("sk"+(i+1)).innerText=names[i]+" Lv."+skLv[i];
-    const ub=document.getElementById("up"+(i+1)), c=sCost(i); ub.innerText="升 "+fmt(c); ub.disabled=avail<c;
-  }
-  const il=document.getElementById("item-list");
-  if(!il.children.length){
-    iCfg.forEach((it,i)=>{
-      const d=document.createElement("div"); d.className="row";
-      d.innerHTML="<div><b id='in-"+i+"'></b><div style='color:#777;font-size:11px'>"+it.d+"</div></div><div><button class='btn-g' id='ib-"+i+"'></button><button class='btn-b' id='iu-"+i+"'>用</button></div>";
-      il.appendChild(d);
-      document.getElementById("ib-"+i).onclick=()=>{if(avail>=it.c){avail-=it.c;items[i]++;save();update();}};
-      document.getElementById("iu-"+i).onclick=()=>{
-        if(items[i]<=0||i===2) return; items[i]--; save();
-        if(i===0){mag=true;bowl.classList.add("big-rice");setTimeout(()=>{mag=false;bowl.classList.remove("big-rice");},15000);}
-        if(i===1){cpsM=3n;setTimeout(()=>{cpsM=1n;update();},10000);}
-        update();
-      };
-    });
-  }
-  iCfg.forEach((it,i)=>{ document.getElementById("in-"+i).innerText=it.n+" ("+items[i]+")"; document.getElementById("ib-"+i).innerText="买 "+fmt(it.c); document.getElementById("ib-"+i).disabled=avail<it.c; const ub=document.getElementById("iu-"+i); ub.disabled=items[i]<=0||i===2; if(i===2)ub.innerText="被动"; });
-
-  const sl=document.getElementById("shop-list");
-  if(!sl.children.length){
-    hCfg.forEach((h,i)=>{
-      const d=document.createElement("div"); d.className="row";
-      d.innerHTML="<div><b id='hn-"+i+"'></b><div style='color:#777;font-size:11px'>+"+fmt(h.p)+" 粒/秒</div></div><button class='btn-g' id='hb-"+i+"'></button>";
-      sl.appendChild(d);
-      document.getElementById("hb-"+i).onclick=()=>{const c=hCost(i);if(avail>=c){avail-=c;helpers[i]++;save();update();}};
-    });
-  }
-  hCfg.forEach((h,i)=>{ const c=hCost(i), b=document.getElementById("hb-"+i); document.getElementById("hn-"+i).innerText=h.n+" ("+helpers[i]+")"; b.innerText="招 "+fmt(c); b.disabled=avail<c; });
-}
-
-for(let i=0;i<4;i++){ document.getElementById("up"+(i+1)).onclick=()=>{const c=sCost(i);if(avail>=c){avail-=c;skLv[i]++;save();update();}}; document.getElementById("up10-"+i).onclick=()=>{for(let k=0;k<10;k++){const c=sCost(i);if(avail>=c){avail-=c;skLv[i]++;}}save();update();}; }
-function cd(idx,sec){ const b=document.getElementById("sk"+(idx+1)), ns=["无影手","整碗吸取","放大洞察","召唤母鸡"]; cds[idx]=true;b.disabled=true;let l=sec;b.innerText=ns[idx]+"("+l+"s)"; const t=setInterval(()=>{l--;if(l<=0){clearInterval(t);cds[idx]=false;b.disabled=false;b.innerText=ns[idx]+" Lv."+skLv[idx];}else b.innerText=ns[idx]+"("+l+"s)";},1000); }
-document.getElementById("sk1").onclick=()=>{shadow=true;bowl.style.borderColor="#ff9800";setTimeout(()=>{shadow=false;bowl.style.borderColor="#d8d2c5";},3000);cd(0,8);};
-document.getElementById("sk2").onclick=()=>{add(BigInt(bowl.children.length||40)*BigInt(skLv[1])*mult,"整碗吸取成功！");spawn(40);cd(1,10);};
-document.getElementById("sk3").onclick=()=>{bowl.classList.add("big-rice");setTimeout(()=>bowl.classList.remove("big-rice"),(4+skLv[2])*1000);cd(2,12);};
-document.getElementById("sk4").onclick=()=>{const pt=10000n*(3n**BigInt(skLv[3]-1))*mult;let k=0;const h=setInterval(()=>{k++;add(pt,"母鸡啄米 +"+fmt(pt));if(bowl.firstChild)bowl.firstChild.remove();if(!bowl.children.length)spawn(40);if(k>=5)clearInterval(h);},1000);cd(3,15);};
-
-setInterval(()=>{const c=totCPS();if(c>0n)add(c,null);},1000);
-setInterval(triggerEvent,25000);
-const bA=document.getElementById("b-auto");
-bA.onclick=()=>{if(timer){clearInterval(timer);timer=null;bA.classList.remove("active");bA.innerText="开启自动连点 (100粒/秒)";}else{bA.classList.add("active");bA.innerText="自动连点中...";timer=setInterval(()=>{add(10n*mult,null);if(bowl.firstChild)bowl.firstChild.remove();if(!bowl.children.length)spawn(40);},100);}};
-document.getElementById("b-ev").onclick=triggerEvent;
-document.getElementById("b-spoon").onclick=()=>{add(100000000n,"一勺舀走一亿粒！");spawn(40);};
-document.getElementById("b-win").onclick=()=>add(1000000000000000000n,"宇宙大爆炸！增加一百亿亿粒！");
-document.getElementById("b-rst").onclick=()=>{total=0n;avail=0n;skLv=[1,1,1,1];helpers=[0,0,0,0];items=[0,0,0];mult=1n;clicks=0;bugs=0;draws=0;achs=[];save();update();spawn(40);};
-
-document.querySelectorAll(".box h3").forEach(h3 => {
-  const tag = document.createElement("span");
-  tag.style.cssText = "font-size:12px;color:#888;font-weight:normal;";
-  tag.innerText = "[展开]";
-  h3.appendChild(tag);
-  h3.onclick = () => {
-    const box = h3.parentElement;
-    box.classList.toggle("open");
-    tag.innerText = box.classList.contains("open") ? "[收起]" : "[展开]";
-  };
-});
-
-update(); spawn(40);
-</script>
-</body>
-</html>
-<script>
-let curr = Number(localStorage.getItem("bank_q") || 1);
-const myNum = 10000;
-let paused = false, speedMult = 1, hackTimer = null;
-const currEl = document.getElementById("curr"), waitEl = document.getElementById("wait"), logEl = document.getElementById("log");
-
-document.getElementById("ball").onclick = () => { document.getElementById("ball").style.display="none"; document.getElementById("panel").style.display="flex"; };
-document.getElementById("min").onclick = () => { document.getElementById("panel").style.display="none"; document.getElementById("ball").style.display="flex"; };
-
-function pad(n) { return n >= 10000 ? n.toString() : n.toString().padStart(4, "0"); }
-
-function render() {
-  currEl.innerText = "A-" + pad(curr);
-  localStorage.setItem("bank_q", curr);
-  if(curr >= myNum) {
-    waitEl.style.color = "#22c55e";
-    waitEl.innerText = "请 A-10000 号顾客到 3 号窗口办理业务！";
-    logEl.style.color = "#15803d";
-    logEl.innerText = "终于轮到你了！柜员说：系统维护，明天再来吧。";
-    if(hackTimer) { clearInterval(hackTimer); hackTimer = null; }
-  } else {
-    waitEl.style.color = "#f59e0b";
-    waitEl.innerText = "前方还有 " + (myNum - curr) + " 人正在等待";
-  }
-}
-
-function step(n, msg, color="#475569") {
-  if(curr >= myNum) return;
-  curr = Math.min(myNum, Math.max(1, curr + n));
-  if(msg) { logEl.style.color = color; logEl.innerText = msg; }
-  render();
-}
-
-// 正常缓慢叫号与随机折磨事件
-setInterval(() => {
-  if(paused || curr >= myNum) return;
-  const r = Math.random();
-  if(r < 0.08) {
-    paused = true;
-    logEl.style.color = "#dc2626"; logEl.innerText = "突发状况：柜员起身去倒水了，暂停叫号 5 秒...";
-    setTimeout(() => { paused = false; logEl.style.color = "#475569"; logEl.innerText = "柜员喝完水回来了，继续缓慢办理。"; }, 5000);
-  } else if(r < 0.14 && curr > 2) {
-    step(-1, "突发状况：有高级VIP客户直接插队，你的顺位倒退 1 位！", "#dc2626");
-  } else {
-    step(speedMult, speedMult > 1 ? "柜员收了好处，正在飞速办理业务..." : "叮咚，请 A-" + pad(curr + 1) + " 号办理业务。");
-  }
-}, 2500);
-
-function cd(btn, name, sec) {
-  btn.disabled = true; let l = sec; btn.innerText = name + " (" + l + "s)";
-  const t = setInterval(() => {
-    l--;
-    if(l <= 0) { clearInterval(t); btn.disabled = false; btn.innerText = name; }
-    else btn.innerText = name + " (" + l + "s)";
-  }, 1000);
-}
-
-document.getElementById("act-look").onclick = function() {
-  if(Math.random() < 0.25) step(1, "你眼神过于犀利，柜员紧张之下加快办完了一个号！", "#15803d");
-  else { logEl.style.color = "#475569"; logEl.innerText = "你探头看了一眼，前面的大爷还在慢悠悠找老花镜。"; }
-  cd(this, "探头张望", 3);
-};
-
-document.getElementById("act-vip").onclick = function() {
-  step(15, "你假装拿着黑卡走过去，趁乱往前混了 15 个号！", "#2563eb");
-  cd(this, "假装VIP插队", 10);
-};
-
-document.getElementById("act-fast").onclick = function() {
-  speedMult = 5;
-  logEl.style.color = "#2563eb"; logEl.innerText = "套近乎成功！接下来 10 秒办理速度提升 5 倍！";
-  setTimeout(() => { speedMult = 1; }, 10000);
-  cd(this, "递烟套近乎", 15);
-};
-
-const cAuto = document.getElementById("c-auto");
-cAuto.onclick = () => {
-  if(hackTimer) { clearInterval(hackTimer); hackTimer = null; cAuto.classList.remove("active"); cAuto.innerText = "黑入叫号机 (每秒跳15号)"; }
-  else { cAuto.classList.add("active"); cAuto.innerText = "叫号机已被黑入运行中..."; hackTimer = setInterval(() => step(15, "系统异常：叫号机正在疯狂跳号...", "#15803d"), 1000); }
-};
-document.getElementById("c-jump").onclick = () => step(1000, "系统崩溃重启，直接跳过了 1000 个号！", "#15803d");
-document.getElementById("c-now").onclick = () => step(9999 - curr, "已修改数据库，下一位就是你！", "#15803d");
-document.getElementById("c-rst").onclick = () => { curr = 1; paused = false; logEl.style.color = "#475569"; logEl.innerText = "你撕掉了旧小票，重新抽了一张 A-10000 号。"; render(); };
-
-render();
-</script>
-</body>
-</html>
-<script>
-let curr = Number(localStorage.getItem("bank_q") || 1);
-const myNum = 10000;
-let paused = false, speedMult = 1, hackTimer = null;
-const currEl = document.getElementById("curr"), waitEl = document.getElementById("wait"), logEl = document.getElementById("log");
-
-document.getElementById("ball").onclick = () => { document.getElementById("ball").style.display="none"; document.getElementById("panel").style.display="flex"; };
-document.getElementById("min").onclick = () => { document.getElementById("panel").style.display="none"; document.getElementById("ball").style.display="flex"; };
-
-function pad(n) { return n >= 10000 ? n.toString() : n.toString().padStart(4, "0"); }
-
-function render() {
-  currEl.innerText = "A-" + pad(curr);
-  localStorage.setItem("bank_q", curr);
-  if(curr >= myNum) {
-    waitEl.style.color = "#22c55e";
-    waitEl.innerText = "请 A-10000 号顾客到 3 号窗口办理业务！";
-    logEl.style.color = "#15803d";
-    logEl.innerText = "终于轮到你了！柜员说：系统维护，明天再来吧。";
-    if(hackTimer) { clearInterval(hackTimer); hackTimer = null; }
-  } else {
-    waitEl.style.color = "#f59e0b";
-    waitEl.innerText = "前方还有 " + (myNum - curr) + " 人正在等待";
-  }
-}
-
-function step(n, msg, color="#475569") {
-  if(curr >= myNum) return;
-  curr = Math.min(myNum, Math.max(1, curr + n));
-  if(msg) { logEl.style.color = color; logEl.innerText = msg; }
-  render();
-}
-
-// 正常缓慢叫号与随机折磨事件
-setInterval(() => {
-  if(paused || curr >= myNum) return;
-  const r = Math.random();
-  if(r < 0.08) {
-    paused = true;
-    logEl.style.color = "#dc2626"; logEl.innerText = "突发状况：柜员起身去倒水了，暂停叫号 5 秒...";
-    setTimeout(() => { paused = false; logEl.style.color = "#475569"; logEl.innerText = "柜员喝完水回来了，继续缓慢办理。"; }, 5000);
-  } else if(r < 0.14 && curr > 2) {
-    step(-1, "突发状况：有高级VIP客户直接插队，你的顺位倒退 1 位！", "#dc2626");
-  } else {
-    step(speedMult, speedMult > 1 ? "柜员收了好处，正在飞速办理业务..." : "叮咚，请 A-" + pad(curr + 1) + " 号办理业务。");
-  }
-}, 2500);
-
-function cd(btn, name, sec) {
-  btn.disabled = true; let l = sec; btn.innerText = name + " (" + l + "s)";
-  const t = setInterval(() => {
-    l--;
-    if(l <= 0) { clearInterval(t); btn.disabled = false; btn.innerText = name; }
-    else btn.innerText = name + " (" + l + "s)";
-  }, 1000);
-}
-
-document.getElementById("act-look").onclick = function() {
-  if(Math.random() < 0.25) step(1, "你眼神过于犀利，柜员紧张之下加快办完了一个号！", "#15803d");
-  else { logEl.style.color = "#475569"; logEl.innerText = "你探头看了一眼，前面的大爷还在慢悠悠找老花镜。"; }
-  cd(this, "探头张望", 3);
-};
-
-document.getElementById("act-vip").onclick = function() {
-  step(15, "你假装拿着黑卡走过去，趁乱往前混了 15 个号！", "#2563eb");
-  cd(this, "假装VIP插队", 10);
-};
-
-document.getElementById("act-fast").onclick = function() {
-  speedMult = 5;
-  logEl.style.color = "#2563eb"; logEl.innerText = "套近乎成功！接下来 10 秒办理速度提升 5 倍！";
-  setTimeout(() => { speedMult = 1; }, 10000);
-  cd(this, "递烟套近乎", 15);
-};
-
-const cAuto = document.getElementById("c-auto");
-cAuto.onclick = () => {
-  if(hackTimer) { clearInterval(hackTimer); hackTimer = null; cAuto.classList.remove("active"); cAuto.innerText = "黑入叫号机 (每秒跳15号)"; }
-  else { cAuto.classList.add("active"); cAuto.innerText = "叫号机已被黑入运行中..."; hackTimer = setInterval(() => step(15, "系统异常：叫号机正在疯狂跳号...", "#15803d"), 1000); }
-};
-document.getElementById("c-jump").onclick = () => step(1000, "系统崩溃重启，直接跳过了 1000 个号！", "#15803d");
-document.getElementById("c-now").onclick = () => step(9999 - curr, "已修改数据库，下一位就是你！", "#15803d");
-document.getElementById("c-rst").onclick = () => { curr = 1; paused = false; logEl.style.color = "#475569"; logEl.innerText = "你撕掉了旧小票，重新抽了一张 A-10000 号。"; render(); };
-
+function step(n,m,c="#475569"){ if(curr>=10000)return; curr=Math.min(10000,Math.max(1,curr+n)); if(m){logEl.style.color=c;logEl.innerText=m;} render(); }
+setInterval(()=>{
+  if(paused||curr>=10000)return; const r=Math.random();
+  if(r<0.08){ paused=true; logEl.style.color="#dc2626"; logEl.innerText="柜员起身去倒水了，暂停叫号 5 秒..."; setTimeout(()=>{paused=false;logEl.style.color="#475569";logEl.innerText="柜员喝完水回来了。";},5000); }
+  else if(r<0.14&&curr>2){ step(-1,"有高级VIP客户插队，你的顺位倒退 1 位！","#dc2626"); }
+  else{ step(mult,mult>1?"柜员收了好处，正在飞速办理...":"叮咚，请 A-"+pad(curr+1)+" 号办理业务。"); }
+},2500);
+function cd(b,n,s){ b.disabled=true; let l=s; b.innerText=n+" ("+l+"s)"; const t=setInterval(()=>{l--;if(l<=0){clearInterval(t);b.disabled=false;b.innerText=n;}else b.innerText=n+" ("+l+"s)";},1000); }
+document.getElementById("act-look").onclick=function(){ if(Math.random()<0.25)step(1,"柜员紧张之下加快办完了一个号！","#15803d"); else{logEl.style.color="#475569";logEl.innerText="前面的大爷还在慢悠悠找老花镜。";} cd(this,"探头张望",3); };
+document.getElementById("act-vip").onclick=function(){ step(15,"你假装拿着黑卡，趁乱往前混了 15 个号！","#2563eb"); cd(this,"假装VIP插队",10); };
+document.getElementById("act-fast").onclick=function(){ mult=5; logEl.style.color="#2563eb"; logEl.innerText="套近乎成功！10秒内办理速度提升5倍！"; setTimeout(()=>{mult=1;},10000); cd(this,"递烟套近乎",15); };
+const cA=document.getElementById("c-auto");
+cA.onclick=()=>{ if(ht){clearInterval(ht);ht=null;cA.classList.remove("active");cA.innerText="黑入叫号机 (每秒跳15号)";}else{cA.classList.add("active");cA.innerText="叫号机运行中...";ht=setInterval(()=>step(15,"系统异常：疯狂跳号中...","#15803d"),1000);} };
+document.getElementById("c-jump").onclick=()=>step(1000,"系统崩溃重启，直接跳过了 1000 个号！","#15803d");
+document.getElementById("c-now").onclick=()=>step(9999-curr,"已修改数据库，下一位就是你！","#15803d");
+document.getElementById("c-rst").onclick=()=>{ curr=1;paused=false;logEl.style.color="#475569";logEl.innerText="重新抽了一张 A-10000 号。";render(); };
 render();
 </script>
 </body>
