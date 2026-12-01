@@ -73,61 +73,34 @@ const eqCfg=[
 ];
 const depts=["异常现象收容第七科","时间线悖论修正局","深海不可名状观测站","地外文明荒诞外交司","都市传说物理隔离部"];
 const levels=[{n:"机密-阿尔法级",m:1},{n:"绝密-欧米伽级",m:2},{n:"最高机密-深渊级",m:3},{n:"禁闭级-不可名状",m:5}];
-const times=["凌晨3点14分","上个星期八的午夜","太阳西升东落的那天","在不存在的2月30日","倒流的时间缝隙中"];
-const places=["马里亚纳海沟底部的便利店","南极冰盖下三千米的麻将馆","月球背面的废弃厕所","地铁末班车的第13节车厢","百慕大三角中心的火锅店"];
-const witnesses=["一名声称自己是秦始皇的保安","一只会背诵圆周率的橘猫","刚从休眠舱醒来的三体间谍","三位正在打牌的克苏鲁信徒","躲在冰箱里的薛定谔本人"];
-const anomalies=["会无限繁殖的辣条","正在用摩斯电码唱歌的微波炉","通往侏罗纪时代的下水道井盖","能预知明晚彩票号码的煎饼果子","长出触手的办公室饮水机"];
-const actions=["强行带走了","偷偷喂食了","试图用胶带修补","在现场直播拍卖","用微波炉高火加热了"];
-const results=["导致方圆十公里内的重力暂时变成了负数。","结果整个街区的时钟全部开始倒着走。","目前该物体已被装进铅制保险箱沉入海底。","目击者均被注入了遗忘药水并赔偿了两斤鸡蛋。","所有证物变成了一堆发芽的土豆。"];
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const eqCost=i=>Math.floor(eqCfg[i].base*Math.pow(1.8,eq[i]));
-const payMult=()=>mult*(eq+1);
-function save(){
-  localStorage.setItem("red_clean",JSON.stringify({docs,pay,eq}));
-  docsEl.innerText=docs; payEl.innerText=pay;
-  const list=document.getElementById("shop-list");
-  if(!list.children.length){
-    eqCfg.forEach((e,i)=>{
-      const row=document.createElement("div"); row.className="eq-row";
-      row.innerHTML="<div><b id='eqn-"+i+"'></b><div style='color:#94a3b8;font-size:11px'>"+e.d+"</div></div><button class='eq-btn' id='eqb-"+i+"'></button>";
-      list.appendChild(row);
-      document.getElementById("eqb-"+i).onclick=()=>{const c=eqCost(i);if(pay>=c&&eq[i]<e.max){pay-=c;eq[i]++;logEl.style.color="#4ade80";logEl.innerText="已装备【"+e.n+"】！";save();}};
-    });
-  }
-  eqCfg.forEach((e,i)=>{
-    const btn=document.getElementById("eqb-"+i);
-    document.getElementById("eqn-"+i).innerText=e.n+" (Lv."+eq[i]+"/"+e.max+")";
-    if(eq[i]>=e.max){btn.innerText="已满级";btn.disabled=true;}else{const c=eqCost(i);btn.innerText="购买 "+c+"元";btn.disabled=pay<c;}
-  });
-}
 
-function redactOne(sp,splash){
-  if(sp.classList.contains("redacted"))return;
-  sp.classList.add("redacted");
-  const gain=15*payMult(); pay+=gain;
-  if(splash>0){
-    const others=Array.from(document.querySelectorAll(".target:not(.redacted)"));
-    for(let k=0;k<Math.min(splash,others.length);k++){others[k].classList.add("redacted");pay+=15*payMult();}
-  }
-  logEl.style.color="#4ade80"; logEl.innerText="敏感词已涂黑，获得津贴 +"+gain+" 元。";
-  const left=document.querySelectorAll(".target:not(.redacted)").length; remEl.innerText=left;
-  if(left===0){
-    if(eq>0) setTimeout(()=>archiveDoc(),350);
-    else{logEl.style.color="#facc15";logEl.innerText="本份情报已彻底脱敏！可以盖章销毁了。";nextBtn.style.display="inline-block";}
-  }
-  save();
-}
+const times=["凌晨3点14分","上个星期八的午夜","太阳西升东落的那天","不存在的2月30日","倒流的时间缝隙中","全城停电的暴雨夜","农历闰十三月初一","午夜十二点零一秒","双星连珠的黄昏","时间管理局停机维护期间","人类集体打喷嚏的瞬间","公元前2077年的清晨"];
+const places=["马里亚纳海沟底部的24小时便利店","南极冰盖下三千米的自动麻将馆","月球背面的废弃公共厕所","地铁末班车的第13节幽灵车厢","百慕大三角中心的重庆火锅店","撒哈拉沙漠深处的无人灯塔","某写字楼不存在的负十八层","平行宇宙的早高峰菜市场","秦始皇陵地宫的奶茶店","国际空间站外侧的晾衣绳","喜马拉雅山顶的网吧包间","太平洋底的废弃电话亭"];
+const witnesses=["一名声称自己是秦始皇的夜班保安","一只会背诵圆周率后一万位的橘猫","刚从冬眠舱醒来的三体驻华间谍","三位正在斗地主的克苏鲁信徒","拿着过期船票的时空偷渡客","负责给外星人送麻辣烫的外卖骑手","躲在薛定谔箱子里的物理学家","自称来自公元3099年的大四实习生","一位靠光合作用存活的退休大爷","正在用算盘破解五角大楼密码的老奶奶","伪装成饮水机的硅基生命体","会说东北话的深海人鱼"];
+const anomalies=["会无限自我繁殖的五毛钱辣条","正在用摩斯电码唱情歌的微波炉","通往白垩纪侏罗纪的下水道井盖","重达五百吨的完全透明空气墙","能精准预知明晚双色球号码的煎饼果子","把局部重力方向颠倒的古老怀表","不断往外吐金条的坏掉自动贩卖机","印有高等外星文明法典的二手人字拖","长出八条触手的办公室饮水机","在空中倒立旋转的迷你金字塔","装满压缩黑洞的玻璃罐头","一打开就会播放广场舞神曲的潘多拉魔盒"];
+const actions=["强行顺走了","偷偷投喂了","试图用502胶水修补","在暗网直播拍卖了","不小心一口吞下了","用微波炉高火加热了三分钟","向全宇宙广播了","试图用微信扫码买下","当成传家宝供奉了","用广场舞音响对着播放了"];
+const results=["导致方圆十公里内的重力暂时变成了负数。","结果整个街区的时钟全部开始倒着走。","目前该物体已被装进铅制保险箱沉入海沟。","目击者均被注入遗忘药水并赔偿了两斤鸡蛋。","上级已下令将相关海域在地图上彻底抹除。","现场残留的紫色粘液正在缓慢拼出求救信号。","随后一道绿光闪过，所有证物变成了一堆发芽土豆。","该事件已被伪装成普通煤气泄漏对外通报。","直接引发了隔壁平行宇宙长达三天的停电。","导致当地所有鸽子突然学会了量子力学。"];
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
 
 function genDoc(){
   nextBtn.style.display="none";
   const isEgg=(docs+1)%5===0;
-  const lv=isEgg?{n:"彩蛋特级-十倍赏金",m:10}:pick(levels); mult=lv.m;
+  const lv=isEgg?{n:"彩蛋特级-十倍赏金",m:10}:levels[Math.floor(Math.random()*levels.length)]; mult=lv.m;
   document.getElementById("stamp").innerText=lv.n;
-  document.getElementById("dept").innerText=isEgg?"发文单位：宇宙真理委员会（十倍彩蛋档案！）":"发文单位："+pick(depts)+"（总倍率 "+payMult()+"x）";
+  document.getElementById("dept").innerText=isEgg?"发文单位：宇宙真理委员会（十倍彩蛋档案！）":"发文单位："+depts[Math.floor(Math.random()*depts.length)]+"（总倍率 "+payMult()+"x）";
   titleEl.innerText="绝密猎奇情报 #"+String(docs+1).padStart(4,"0");
   bodyEl.innerHTML=""; let count=0;
+
+  const tPool=shuffle(times), pPool=shuffle(places), wPool=shuffle(witnesses), aPool=shuffle(anomalies), actPool=shuffle(actions), rPool=shuffle(results);
+
   for(let p=0;p<3;p++){
-    const parts=[{t:"【机密记录】于",s:false},{t:pick(times),s:true},{t:"，在",s:false},{t:pick(places),s:true},{t:"，监控捕捉到",s:false},{t:pick(witnesses),s:true},{t:"竟然",s:false},{t:pick(actions),s:true},{t:"一个",s:false},{t:pick(anomalies),s:true},{t:"，",s:false},{t:pick(results),s:true},{t:" ",s:false}];
+    const templates=[
+      [{t:"【现场笔录】于",s:false},{t:tPool[p],s:true},{t:"，在",s:false},{t:pPool[p],s:true},{t:"，监控拍到",s:false},{t:wPool[p],s:true},{t:"竟然",s:false},{t:actPool[p],s:true},{t:"一个",s:false},{t:aPool[p],s:true},{t:"，",s:false},{t:rPool[p],s:true},{t:" ",s:false}],
+      [{t:"【物证报告】在",s:false},{t:pPool[p],s:true},{t:"发现的",s:false},{t:aPool[p],s:true},{t:"，已于",s:false},{t:tPool[p],s:true},{t:"被",s:false},{t:wPool[p],s:true},{t:actPool[p],s:true},{t:"，最终",s:false},{t:rPool[p],s:true},{t:" ",s:false}],
+      [{t:"【紧急通报】据",s:false},{t:wPool[p],s:true},{t:"交代，其在",s:false},{t:tPool[p],s:true},{t:"曾前往",s:false},{t:pPool[p],s:true},{t:"，并私自",s:false},{t:actPool[p],s:true},{t:aPool[p],s:true},{t:"，结果",s:false},{t:rPool[p],s:true},{t:" ",s:false}]
+    ];
+    const parts=templates[p%templates.length];
     parts.forEach(pt=>{
       const sp=document.createElement("span"); sp.innerText=pt.t;
       if(pt.s){sp.className="target";count++;sp.onclick=e=>{e.stopPropagation();redactOne(sp,eq);};}
