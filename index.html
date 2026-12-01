@@ -2,99 +2,183 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>一百亿亿粒大米（悬浮外挂版）</title>
+<title>一百亿亿粒大米模拟器</title>
 <style>
-body{margin:0;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#f4f1ea;font-family:monospace;color:#333;user-select:none}
-#bowl{width:320px;height:320px;border-radius:50%;background:#fff;border:10px solid #d8d2c5;box-shadow:inset 0 10px 25px rgba(0,0,0,.08);position:relative;overflow:hidden;cursor:crosshair}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#f4f1ea;font-family:monospace;color:#333;user-select:none;gap:30px;padding:20px;box-sizing:border-box;flex-wrap:wrap}
+.main-area{display:flex;flex-direction:column;align-items:center}
+#bowl{width:280px;height:280px;border-radius:50%;background:#fff;border:10px solid #d8d2c5;box-shadow:inset 0 10px 25px rgba(0,0,0,.08);position:relative;overflow:hidden;cursor:crosshair}
 .rice{position:absolute;width:10px;height:5px;background:#fdfdfd;border:1px solid #dcdcdc;border-radius:50%}
-.rice:hover{border-color:#555}
-#counter{margin-top:25px;font-size:16px;font-weight:bold;text-align:center;line-height:1.6}
-#msg{margin-top:10px;font-size:13px;color:#777;height:20px;text-align:center}
-#ball{position:fixed;bottom:24px;right:24px;width:50px;height:50px;border-radius:50%;background:#222;color:#0f0;border:2px solid #0f0;box-shadow:0 4px 12px rgba(0,255,0,.3);display:flex;justify-content:center;align-items:center;font-size:22px;cursor:pointer;z-index:1000}
-#panel{position:fixed;bottom:24px;right:24px;background:#222;color:#0f0;padding:15px;border-radius:10px;border:1px solid #0f0;box-shadow:0 8px 25px rgba(0,0,0,.4);font-size:12px;display:none;flex-direction:column;gap:8px;z-index:1001;min-width:220px}
-.head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #444;padding-bottom:8px;margin-bottom:4px}
-.head h4{margin:0;color:#fff;font-size:13px}
+.sharingan .rice{width:18px;height:9px;background:#ff4d4d;border-color:#900}
+#stats{margin-top:15px;text-align:center;line-height:1.5}
+.total-txt{font-size:14px;font-weight:bold}
+.avail-txt{font-size:15px;font-weight:bold;color:#d97706;margin-top:4px}
+.cps-txt{font-size:12px;color:#2e8b57}
+#msg{margin-top:8px;font-size:12px;color:#777;height:18px;text-align:center}
+#skills{margin-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:420px}
+.sk-box{display:flex;gap:4px}
+.sk-btn{flex:1;background:#fff;border:2px solid #8b7d6b;color:#4a4033;padding:7px 8px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:bold}
+.sk-btn:disabled{background:#e0dcd3;border-color:#aaa;color:#888;cursor:not-allowed}
+.up-btn{background:#fef3c7;border:2px solid #d97706;color:#92400e;padding:4px 6px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:10px;font-weight:bold}
+.up-btn:disabled{opacity:.5;cursor:not-allowed}
+.shop-area{background:#fff;border:2px solid #d8d2c5;border-radius:12px;padding:15px;width:300px}
+.shop-area h3{margin:0 0 12px 0;font-size:15px;border-bottom:2px solid #f4f1ea;padding-bottom:8px;color:#4a4033}
+.helper-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #eee;font-size:12px}
+.buy-btn{background:#2e8b57;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:bold}
+.buy-btn:disabled{background:#ccc;cursor:not-allowed}
+#ball{position:fixed;bottom:20px;right:20px;width:46px;height:46px;border-radius:50%;background:#222;color:#0f0;border:2px solid #0f0;display:flex;justify-content:center;align-items:center;font-size:12px;font-weight:bold;cursor:pointer;z-index:1000}
+#panel{position:fixed;bottom:20px;right:20px;background:#222;color:#0f0;padding:15px;border-radius:10px;border:1px solid #0f0;font-size:12px;display:none;flex-direction:column;gap:8px;z-index:1001;min-width:220px}
+.head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #444;padding-bottom:8px}
+.head h4{margin:0;color:#fff}
 #min{background:transparent;border:1px solid #666;color:#ccc;border-radius:4px;cursor:pointer;padding:2px 6px}
 .btn{background:#333;color:#0f0;border:1px solid #0f0;padding:7px 10px;cursor:pointer;font-family:inherit;font-size:12px;border-radius:4px;text-align:left}
 .btn:hover,.btn.active{background:#0f0;color:#000}
 </style>
 </head>
 <body>
-<div id="bowl"></div>
-<div id="counter"></div>
-<div id="msg">请用鼠标精准点击每一粒米。</div>
-<div id="ball">🛠️</div>
+<div class="main-area">
+  <div id="bowl"></div>
+  <div id="stats">
+    <div class="total-txt" id="tot-cnt"></div>
+    <div class="avail-txt" id="avl-cnt"></div>
+    <div class="cps-txt" id="cps-cnt">自动挂机产出: 0 粒/秒</div>
+  </div>
+  <div id="msg">点击大米攒钱，升级技能或招募帮手。</div>
+  <div id="skills">
+    <div class="sk-box"><button class="sk-btn" id="sk1">无影手 Lv.1</button><button class="up-btn" id="up1">升级 100</button></div>
+    <div class="sk-box"><button class="sk-btn" id="sk2">整碗吸取 Lv.1</button><button class="up-btn" id="up2">升级 200</button></div>
+    <div class="sk-box"><button class="sk-btn" id="sk3">放大洞察 Lv.1</button><button class="up-btn" id="up3">升级 300</button></div>
+    <div class="sk-box"><button class="sk-btn" id="sk4">召唤母鸡 Lv.1</button><button class="up-btn" id="up4">升级 500</button></div>
+  </div>
+</div>
+<div class="shop-area"><h3>挂机帮手招募处</h3><div id="shop-list"></div></div>
+<div id="ball">外挂</div>
 <div id="panel">
-<div class="head"><h4>🛠️ 开发者作弊器</h4><button id="min">➖</button></div>
-<button class="btn" id="b-auto">🤖 开启自动连点 (100粒/秒)</button>
-<button class="btn" id="b-spoon">🥄 拿大勺舀 (+1亿粒)</button>
-<button class="btn" id="b-quan">⚡ 量子数米 (+100万亿粒)</button>
-<button class="btn" id="b-win">👑 一键直接通关</button>
-<button class="btn" id="b-rst" style="color:#f55;border-color:#f55">🗑️ 删档清零重来</button>
+  <div class="head"><h4>开发者作弊器</h4><button id="min">收起</button></div>
+  <button class="btn" id="b-auto">开启自动连点 (100粒/秒)</button>
+  <button class="btn" id="b-spoon">拿大勺舀 (+1亿粒)</button>
+  <button class="btn" id="b-quan">量子数米 (+100万亿粒)</button>
+  <button class="btn" id="b-win">一键直接通关</button>
+  <button class="btn" id="b-rst" style="color:#f55;border-color:#f55">删档清零重来</button>
 </div>
 <script>
-let count = BigInt(localStorage.getItem("rc") || "0");
 const target = 1000000000000000000n;
-let last = 0, timer = null;
-const bowl = document.getElementById("bowl"), cnt = document.getElementById("counter"), msg = document.getElementById("msg");
+let st = JSON.parse(localStorage.getItem("rice_rpg") || "null") || {total:"0",avail:"0",skLv:,helpers:};
+let total = BigInt(st.total), avail = BigInt(st.avail), skLv = st.skLv, helpers = st.helpers;
+let last = 0, timer = null, shadow = false, cds = [false,false,false,false];
+const hCfg = [
+  {name:"眼神极好老奶奶", cost:50n, cps:5n},
+  {name:"光学分选机", cost:2000n, cps:250n},
+  {name:"基因改造蚁群", cost:100000n, cps:15000n},
+  {name:"量子计算阵列", cost:10000000n, cps:2000000n}
+];
+const bowl = document.getElementById("bowl"), msg = document.getElementById("msg");
 const ball = document.getElementById("ball"), panel = document.getElementById("panel");
-ball.onclick = () => { ball.style.display = "none"; panel.style.display = "flex"; };
-document.getElementById("min").onclick = () => { panel.style.display = "none"; ball.style.display = "flex"; };
+ball.onclick = () => { ball.style.display="none"; panel.style.display="flex"; };
+document.getElementById("min").onclick = () => { panel.style.display="none"; ball.style.display="flex"; };
 const fmt = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-function spawn(n=60) {
+const save = () => localStorage.setItem("rice_rpg", JSON.stringify({total:total.toString(),avail:avail.toString(),skLv,helpers}));
+const hCost = i => hCfg[i].cost * (13n ** BigInt(helpers[i])) / (10n ** BigInt(helpers[i]));
+const sCost = i => [100n,200n,300n,500n][i] * (2n ** BigInt(skLv[i]-1));
+const totCPS = () => hCfg.reduce((acc, h, i) => acc + BigInt(helpers[i])*h.cps, 0n);
+
+function spawn(n=50) {
   bowl.innerHTML = "";
   for(let i=0; i<n; i++) {
     const r = document.createElement("div"); r.className = "rice";
-    const a = Math.random()*Math.PI*2, rad = Math.sqrt(Math.random())*130;
-    r.style.left = (155+rad*Math.cos(a))+"px"; r.style.top = (155+rad*Math.sin(a))+"px";
+    const a = Math.random()*Math.PI*2, rad = Math.sqrt(Math.random())*115;
+    r.style.left = (135+rad*Math.cos(a))+"px"; r.style.top = (135+rad*Math.sin(a))+"px";
     r.style.transform = "rotate("+(Math.random()*360)+"deg)";
     r.onclick = e => {
       e.stopPropagation(); const now = Date.now();
-      if(now - last < 150) {
-        const lost = BigInt(Math.floor(Math.random()*15)+5);
-        count = count > lost ? count - lost : 0n;
-        msg.style.color = "#d9534f"; msg.innerText = "点太快眼花看串行了！倒扣 "+lost+" 粒。";
+      if(!shadow && now - last < 150) {
+        const lost = BigInt(Math.floor(Math.random()*10)+5);
+        avail = avail > lost ? avail - lost : 0n;
+        msg.style.color = "#d9534f"; msg.innerText = "点太快眼花！可用大米倒扣 "+lost+" 粒。";
       } else {
-        add(1n, "一粒、两粒、三粒……"); r.remove();
-        if(!bowl.children.length && count < target) spawn(60);
+        const g = shadow ? BigInt(skLv*2) : 1n;
+        add(g, shadow ? "无影手暴击！+"+g+" 粒！" : "一粒、两粒、三粒……");
+        r.remove(); if(!bowl.children.length && total < target) spawn(50);
       }
-      last = now; update();
+      last = now; save(); update();
     };
     bowl.appendChild(r);
   }
 }
-function add(amt, text) {
-  if(count >= target) return;
-  count += amt; if(count > target) count = target;
-  localStorage.setItem("rc", count.toString());
-  msg.style.color = "#2e8b57"; msg.innerText = text; update();
+
+function add(amt, txt) {
+  if(total >= target) return;
+  total += amt; avail += amt; if(total > target) total = target;
+  if(txt) { msg.style.color = "#2e8b57"; msg.innerText = txt; }
+  save(); update();
 }
+
 bowl.onclick = () => {
-  if(count > 0n && count < target) {
-    count = count > 3n ? count - 3n : 0n; localStorage.setItem("rc", count.toString());
-    msg.style.color = "#d9534f"; msg.innerText = "手滑戳到碗底，刚数的 3 粒混回去了。"; update();
+  if(avail > 0n && total < target) {
+    avail = avail > 3n ? avail - 3n : 0n;
+    msg.style.color = "#d9534f"; msg.innerText = "戳到碗底，可用大米掉了 3 粒。";
+    save(); update();
   }
 };
+
 function update() {
-  if(count >= target) {
-    bowl.innerHTML = ""; cnt.innerHTML = "已数大米:<br>"+fmt(target)+" / "+fmt(target)+" 粒";
-    msg.style.color = "#2e8b57"; msg.innerText = "🎉 恭喜！你用外挂征服了一百亿亿粒大米！";
-    if(timer) { clearInterval(timer); timer = null; document.getElementById("b-auto").classList.remove("active"); }
-  } else { cnt.innerHTML = "已数大米:<br>"+fmt(count)+" / "+fmt(target)+" 粒"; }
-}
-const bAuto = document.getElementById("b-auto");
-bAuto.onclick = () => {
-  if(timer) { clearInterval(timer); timer = null; bAuto.classList.remove("active"); bAuto.innerText = "🤖 开启自动连点 (100粒/秒)"; }
-  else {
-    bAuto.classList.add("active"); bAuto.innerText = "🤖 自动连点运行中...";
-    timer = setInterval(() => { add(10n, "外挂自动数米中..."); if(bowl.firstChild) bowl.firstChild.remove(); if(!bowl.children.length && count < target) spawn(60); }, 100);
+  document.getElementById("tot-cnt").innerText = "累计进度: " + fmt(total) + " / " + fmt(target);
+  document.getElementById("avl-cnt").innerText = "可用大米: " + fmt(avail) + " 粒";
+  document.getElementById("cps-cnt").innerText = "自动挂机产出: " + fmt(totCPS()) + " 粒/秒";
+  const names = ["无影手", "整碗吸取", "放大洞察", "召唤母鸡"];
+  for(let i=0; i<4; i++) {
+    if(!cds[i]) document.getElementById("sk"+(i+1)).innerText = names[i] + " Lv." + skLv[i];
+    const ub = document.getElementById("up"+(i+1)), c = sCost(i);
+    ub.innerText = "升级 " + fmt(c); ub.disabled = avail < c;
   }
+  const list = document.getElementById("shop-list"); list.innerHTML = "";
+  hCfg.forEach((h, i) => {
+    const c = hCost(i), div = document.createElement("div"); div.className = "helper-item";
+    div.innerHTML = "<div><b>"+h.name+" ("+helpers[i]+"名)</b><div style='color:#777;font-size:11px'>+"+fmt(h.cps)+" 粒/秒</div></div>";
+    const btn = document.createElement("button"); btn.className = "buy-btn";
+    btn.innerText = "招募 " + fmt(c); btn.disabled = avail < c;
+    btn.onclick = () => { if(avail >= c) { avail -= c; helpers[i]++; save(); update(); } };
+    div.appendChild(btn); list.appendChild(div);
+  });
+  if(total >= target) { bowl.innerHTML = ""; msg.innerText = "恭喜！征服了一百亿亿粒大米！"; }
+}
+
+for(let i=0; i<4; i++) {
+  document.getElementById("up"+(i+1)).onclick = () => {
+    const c = sCost(i);
+    if(avail >= c) { avail -= c; skLv[i]++; save(); update(); }
+  };
+}
+
+function cd(idx, sec) {
+  const btn = document.getElementById("sk"+(idx+1)), names = ["无影手", "整碗吸取", "放大洞察", "召唤母鸡"];
+  cds[idx] = true; btn.disabled = true; let l = sec; btn.innerText = names[idx] + " (" + l + "s)";
+  const t = setInterval(() => {
+    l--;
+    if(l <= 0) { clearInterval(t); cds[idx] = false; btn.disabled = false; btn.innerText = names[idx] + " Lv." + skLv[idx]; }
+    else btn.innerText = names[idx] + " (" + l + "s)";
+  }, 1000);
+}
+
+document.getElementById("sk1").onclick = () => { shadow = true; bowl.style.borderColor = "#ff9800"; setTimeout(()=>{shadow=false;bowl.style.borderColor="#d8d2c5";}, 3000); cd(0, 8); };
+document.getElementById("sk2").onclick = () => { add(BigInt(bowl.children.length||50)*BigInt(skLv), "整碗吸取成功！"); if(total<target) spawn(50); cd(1, 10); };
+document.getElementById("sk3").onclick = () => { bowl.classList.add("sharingan"); setTimeout(()=>bowl.classList.remove("sharingan"), (4+skLv)*1000); cd(2, 12); };
+document.getElementById("sk4").onclick = () => {
+  const pt = 10000n * (3n ** BigInt(skLv-1)); let k = 0;
+  const h = setInterval(() => { k++; add(pt, "母鸡啄米 +"+fmt(pt)); if(bowl.firstChild) bowl.firstChild.remove(); if(!bowl.children.length&&total<target) spawn(50); if(k>=5||total>=target) clearInterval(h); }, 1000);
+  cd(3, 15);
 };
-document.getElementById("b-spoon").onclick = () => { add(100000000n, "🥄 哗啦！一勺舀走了一亿粒。"); spawn(60); };
-document.getElementById("b-quan").onclick = () => { add(100000000000000n, "⚡ 量子波动数米，瞬间清点一百万亿粒！"); spawn(60); };
-document.getElementById("b-win").onclick = () => add(target, "👑 已开启上帝模式，直接通关。");
-document.getElementById("b-rst").onclick = () => { count = 0n; localStorage.setItem("rc", "0"); msg.style.color = "#777"; msg.innerText = "一切归零，请重新受苦。"; update(); spawn(60); };
-update(); if(count < target) spawn(60);
+
+setInterval(() => { const c = totCPS(); if(c > 0n && total < target) add(c, null); }, 1000);
+const bA = document.getElementById("b-auto");
+bA.onclick = () => {
+  if(timer) { clearInterval(timer); timer = null; bA.classList.remove("active"); bA.innerText = "开启自动连点 (100粒/秒)"; }
+  else { bA.classList.add("active"); bA.innerText = "自动连点运行中..."; timer = setInterval(() => { add(10n, "外挂自动数米中..."); if(bowl.firstChild) bowl.firstChild.remove(); if(!bowl.children.length&&total<target) spawn(50); }, 100); }
+};
+document.getElementById("b-spoon").onclick = () => { add(100000000n, "一勺舀走一亿粒！"); spawn(50); };
+document.getElementById("b-quan").onclick = () => { add(100000000000000n, "量子数米一百万亿粒！"); spawn(50); };
+document.getElementById("b-win").onclick = () => add(target, "上帝模式直接通关！");
+document.getElementById("b-rst").onclick = () => { total=0n; avail=0n; skLv=; helpers=; save(); update(); spawn(50); };
+update(); if(total < target) spawn(50);
 </script>
 </body>
 </html>
